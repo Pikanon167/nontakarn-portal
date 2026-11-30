@@ -1040,11 +1040,11 @@
               <select id="issCompany" style="width:auto;min-width:140px;" onchange="renderIssuedDocs()"></select>
               <select id="issType" style="width:auto;min-width:145px;" onchange="renderIssuedDocs()">
                 <option value="">ทุกประเภท</option>
-                <option value="QT">QT • ใบเสนอราคา</option>
-                <option value="PO">PO • ใบสั่งซื้อ</option>
-                <option value="IV">IV • ใบแจ้งหนี้/วางบิล</option>
-                <option value="TX">TX • ใบกำกับภาษี/ใบเสร็จ</option>
-                <option value="RC">RC • ใบเสร็จรับเงิน</option>
+                <option value="QT">ใบเสนอราคา (QT)</option>
+                <option value="PO">ใบสั่งซื้อ (PO)</option>
+                <option value="IV">ใบแจ้งหนี้ / วางบิล (IV)</option>
+                <option value="TX">ใบกำกับภาษี / ใบเสร็จ (TX)</option>
+                <option value="RC">ใบเสร็จรับเงิน — ไม่มี VAT (RC)</option>
               </select>
             </div>
           </div>
@@ -1065,10 +1065,10 @@
           <div class="panel">
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <select id="verifyFilter" style="width:auto;min-width:220px;" onchange="renderVerify()">
-                <option value="OPEN">รอตรวจ + ต้องแก้ (Pending / Needs Fix)</option>
-                <option value="Needs Fix">เฉพาะ Needs Fix</option>
-                <option value="Pending Review">เฉพาะ Pending Review</option>
-                <option value="Verified">ตรวจแล้ว (Verified)</option>
+                <option value="OPEN">รอตรวจ + ต้องแก้ไข</option>
+                <option value="Needs Fix">เฉพาะต้องแก้ไข</option>
+                <option value="Pending Review">เฉพาะรอตรวจสอบ</option>
+                <option value="Verified">ตรวจผ่านแล้ว</option>
                 <option value="ALL">ทั้งหมด</option>
               </select>
               <div class="search-wrap">
@@ -1194,9 +1194,9 @@
               <select id="prjCompany" style="width:auto;min-width:145px;" onchange="renderProjects()"></select>
               <select id="prjStatus" style="width:auto;min-width:125px;" onchange="renderProjects()">
                 <option value="">ทุกสถานะ</option>
-                <option value="Active" selected>Active</option>
-                <option value="Completed">Completed</option>
-                <option value="Cancelled">Cancelled</option>
+                <option value="Active" selected>กำลังดำเนินการ</option>
+                <option value="Completed">เสร็จสิ้น</option>
+                <option value="Cancelled">ยกเลิก</option>
               </select>
             </div>
           </div>
@@ -1478,7 +1478,7 @@
           <div class="field"><label for="newPrjCust">ลูกค้า</label><input id="newPrjCust" type="text" placeholder="ชื่อลูกค้า / รพ."></div>
           <div class="field"><label for="newPrjDate">วันที่เริ่ม</label><input id="newPrjDate" type="date"></div>
         </div>
-        <div class="field"><label for="newPrjTemplate">รูปแบบขั้นตอนเอกสาร</label><select id="newPrjTemplate"><option value="standard">Product + Install (ขายสินค้า + ติดตั้ง — 6 ขั้น)</option><option value="service_wht">Service (WHT) — งานบริการ / จ้างทำของ (เน้น 50 ทวิ)</option><option value="product_only">Product Sale — ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)</option><option value="procurement">Procurement — จัดซื้อ / ผู้รับเหมา (ฝั่งรายจ่าย)</option></select></div>
+        <div class="field"><label for="newPrjTemplate">รูปแบบขั้นตอนเอกสาร</label><select id="newPrjTemplate"><option value="standard">ขายสินค้า + ติดตั้ง (ครบ 6 ขั้น)</option><option value="service_wht">งานบริการ / จ้างทำของ (เน้น 50 ทวิ)</option><option value="product_only">ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)</option><option value="procurement">จัดซื้อ / จ้างผู้รับเหมา (ฝั่งรายจ่าย)</option></select></div>
         <div class="modal-grid-3">
           <div class="field"><label for="newPrjAppoint">วันนัดหมาย</label><input id="newPrjAppoint" type="date"></div>
           <div class="field"><label for="newPrjWorkStart">เริ่มทำงาน</label><input id="newPrjWorkStart" type="date"></div>
@@ -1688,29 +1688,27 @@
         </button>
       </div>
       <div id="idTaxGuideBox" class="tax-guide-box hidden" style="margin-bottom:10px;">
-        <div><strong>1. สูตรคำนวณอัตโนมัติ:</strong> <span class="num">(ยอดรวม − ส่วนลด) + VAT 7% = ยอดรวมทั้งสิ้น</span> · ส่วน <strong>หัก ณ ที่จ่าย (WHT)</strong> คิดจาก <strong>ยอดหลังหักส่วนลด (ก่อน VAT)</strong> เสมอ</div>
-        <div><strong>2. เอกสารแต่ละใบใส่อะไรได้บ้าง (ระบบล็อกให้กันพลาดแล้ว):</strong>
-          <ul style="margin:4px 0 0 18px;display:grid;gap:2px;">
-            <li><strong>QT (ใบเสนอราคา):</strong> ใส่ส่วนลด + VAT ได้ · <em>ล็อก WHT = 0%</em> (ยังไม่หักในขั้นเสนอราคา)</li>
-            <li><strong>PO (ใบสั่งซื้อ):</strong> ใส่ส่วนลด + เลือก VAT 7% หรือ 0% ตามร้าน · <em>ล็อก WHT = 0%</em> (ไปหัก 50 ทวิ ตอนโอนจ่ายจริง)</li>
-            <li><strong>IV (ใบแจ้งหนี้/วางบิล):</strong> เปิดครบทุกช่อง (ส่วนลด / VAT / WHT) เพื่อแจ้งยอดโอนสุทธิให้ลูกค้า</li>
-            <li><strong>TX (ใบกำกับภาษี/ใบเสร็จ):</strong> <em>ล็อก VAT = 7%</em> (ไม่มี VAT ให้เปลี่ยนเป็น RC) · เลือก WHT ได้</li>
-            <li><strong>RC (ใบเสร็จรับเงิน):</strong> <em>ล็อก VAT = 0%</em> (มี VAT 7% ให้เปลี่ยนเป็น TX) · เลือก WHT ได้</li>
-          </ul>
+        <div><strong>1. ลำดับการออกเอกสารที่ถูกต้อง (กันสับสน):</strong>
+          <ol style="margin:4px 0 0 18px;display:grid;gap:2px;">
+            <li><strong>ใบเสนอราคา (เรา → ลูกค้า):</strong> เสนอราคา — ส่ง PDF ออนไลน์ได้เลย ถูกกฎหมาย</li>
+            <li><strong>ใบสั่งซื้อ (ลูกค้า → เรา หรือ เรา → ร้านค้า):</strong> ยืนยันสั่งซื้อ — ส่งออนไลน์ได้เลย</li>
+            <li><strong>ใบแจ้งหนี้ / วางบิล:</strong> ใช้เฉพาะให้เครดิต (ถ้าลูกค้าโอนก่อนส่งของ <em>ข้ามขั้นนี้ได้เลย</em>)</li>
+            <li><strong>ใบกำกับภาษี / ใบเสร็จรับเงิน:</strong> โอนก่อนส่งออกรวม 1 ใบได้ · <strong>ต้องพิมพ์หน้า "ต้นฉบับ" ส่งให้ลูกค้าพร้อมสินค้า/ไปรษณีย์</strong> (เว้นแต่จด e-Tax) และเก็บหน้า "สำเนา" ไว้ 5 ปี · ห้ามพิมพ์ต้นฉบับซ้ำ</li>
+          </ol>
         </div>
-        <div><strong>3. อัตราหัก ณ ที่จ่าย (WHT):</strong> <strong>0%</strong> ซื้อขายสินค้า (ไม่หัก) · <strong>1%</strong> ขนส่ง · <strong>2%</strong> โฆษณา · <strong>3%</strong> บริการ/ติดตั้ง/จ้างทำของ/วิทยากร · <strong>5%</strong> ค่าเช่า</div>
-        <div><strong>4. ส่วนลด (Discount):</strong> ใส่เป็นจำนวนเงิน (บาท) ก่อนคิด VAT และ WHT (ถ้าไม่มีใส่ <strong>0</strong>)</div>
+        <div><strong>2. ลายเซ็น:</strong> เอกสารขายทั่วไปใช้ลายเซ็นพิมพ์ได้ · <strong>เซ็นสด</strong> เฉพาะใบ 50 ทวิ, สัญญา/งานราชการ, และใบเสร็จรับเงินสด</div>
+        <div><strong>3. สูตรคำนวณ &amp; ล็อกภาษี:</strong> <span class="num">(ยอดรวม − ส่วนลด) + VAT 7% = ยอดรวมทั้งสิ้น</span> · <strong>หัก ณ ที่จ่าย</strong> คิดจากยอดหลังหักส่วนลด (ก่อน VAT) · <strong>0%</strong> ซื้อขายสินค้า · <strong>1%</strong> ขนส่ง · <strong>2%</strong> โฆษณา · <strong>3%</strong> บริการ/ติดตั้ง · <strong>5%</strong> ค่าเช่า</div>
       </div>
       <div style="display:grid;gap:10px;margin:12px 0 16px;">
         <div class="modal-grid-2">
           <div class="field">
-            <label for="idType">ประเภทเอกสาร (รหัสมาตรฐาน)</label>
+            <label for="idType">ประเภทเอกสาร</label>
             <select id="idType" onchange="applyIssueDocRules()">
-              <option value="QT">QT • ใบเสนอราคา</option>
-              <option value="PO">PO • ใบสั่งซื้อ</option>
-              <option value="IV">IV • ใบแจ้งหนี้ / วางบิล</option>
-              <option value="TX">TX • ใบกำกับภาษี / ใบเสร็จ</option>
-              <option value="RC">RC • ใบเสร็จรับเงิน</option>
+              <option value="QT">ใบเสนอราคา (QT)</option>
+              <option value="PO">ใบสั่งซื้อ (PO)</option>
+              <option value="IV">ใบแจ้งหนี้ / วางบิล (IV)</option>
+              <option value="TX">ใบกำกับภาษี / ใบเสร็จรับเงิน (TX)</option>
+              <option value="RC">ใบเสร็จรับเงิน — ไม่มี VAT (RC)</option>
             </select>
           </div>
           <div class="field"><label for="idCo">ออกในนามบริษัท</label><select id="idCo" onchange="refreshIssueProjectAndProd()"></select></div>
@@ -1719,7 +1717,7 @@
         <div class="modal-grid-3">
           <div class="field"><label for="idDate">วันที่เอกสาร</label><input id="idDate" type="date"></div>
           <div class="field"><label for="idDue">ครบกำหนด (ไม่บังคับ)</label><input id="idDue" type="date"></div>
-          <div class="field"><label for="idPrj">ผูกโปรเจกต์</label><select id="idPrj"></select></div>
+          <div class="field"><label for="idPrj">ผูกโปรเจกต์</label><select id="idPrj" onchange="applyIssueDocRules()"></select></div>
         </div>
         <div class="field">
           <label for="idPartnerPick">เลือกจากฐานข้อมูลคู่ค้า/สาขา (เติมชื่อ+เลขภาษี+ที่อยู่อัตโนมัติ)</label>
@@ -1989,6 +1987,49 @@
       return esc(String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " "));
     }
 
+    function thRoleLabel_(r) {
+      const k = String(r || "").trim().toLowerCase();
+      if (k === "admin") return "ผู้ดูแลระบบ";
+      if (k === "manager" || k === "management") return "ผู้จัดการ";
+      if (k === "employee") return "พนักงาน";
+      return r || "-";
+    }
+    function thVerifyLabel_(st) {
+      if (st === "Verified") return "ตรวจผ่านแล้ว";
+      if (st === "Needs Fix") return "ต้องแก้ไข";
+      return "รอตรวจสอบ";
+    }
+    function thProjectStatus_(st) {
+      if (st === "Active") return "กำลังดำเนินการ";
+      if (st === "Completed") return "เสร็จสิ้น";
+      if (st === "Cancelled") return "ยกเลิก";
+      return st || "-";
+    }
+    function thIssuedStatus_(st) {
+      if (st === "Draft") return "ฉบับร่าง";
+      if (st === "Issued") return "ออกแล้ว";
+      if (st === "Paid") return "ชำระแล้ว";
+      if (st === "Cancelled") return "ยกเลิก";
+      return st || "-";
+    }
+    function thLotStatus_(st) {
+      if (st === "Active") return "พร้อมใช้";
+      if (st === "Expiring Soon") return "ใกล้หมดอายุ";
+      if (st === "Expired") return "หมดอายุแล้ว";
+      if (st === "Depleted") return "หมดสต็อก";
+      return st || "-";
+    }
+    function thSerialStatus_(st) {
+      if (st === "In Stock") return "อยู่ในคลัง";
+      if (st === "Rented") return "กำลังเช่า";
+      if (st === "Sold") return "ขายแล้ว";
+      if (st === "Warranty") return "เคลม/ซ่อม";
+      return "ชำรุด";
+    }
+    function thTrackingLabel_(m) {
+      return m === "Lot+Serial" ? "ติดตามรายเครื่อง" : "ติดตามรายล็อต";
+    }
+
     const _debounceTimers = {};
     function debouncedRender(key, fn, ms = 120) {
       clearTimeout(_debounceTimers[key]);
@@ -2172,7 +2213,7 @@
       document.getElementById("authView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("uiUserName").textContent = res.user.name;
-      document.getElementById("uiUserRole").textContent = res.user.role;
+      document.getElementById("uiUserRole").textContent = thRoleLabel_(res.user.role);
 
       const isAdmin = String(res.user.role || "").toLowerCase() === "admin";
       const isTeam = ["admin", "manager", "management"].includes(String(res.user.role || "").toLowerCase());
@@ -2436,12 +2477,12 @@
           <span class="pulse-sub">ตาราง ${schedToday} · โปรเจกต์ ${prjToday}</span>
         </button>
         <button type="button" class="pulse-card pulse-blue" onclick="switchTab('work');switchSubTab('work','projects');">
-          <span class="pulse-label">Active Projects</span>
+          <span class="pulse-label">โปรเจกต์ที่กำลังทำ</span>
           <span class="pulse-val num">${activePrjs.length}</span>
           <span class="pulse-sub">รอออกเอกสารถัดไป ${needNextCount} งาน</span>
         </button>
         <button type="button" class="pulse-card ${pendingVerify > 0 ? "pulse-amber" : "pulse-emerald"}" onclick="switchTab('finance');switchSubTab('finance','${isAdmin ? "verify" : "bills"}');">
-          <span class="pulse-label">Pending Verify</span>
+          <span class="pulse-label">รอตรวจสอบบิล</span>
           <span class="pulse-val num">${pendingVerify}</span>
           <span class="pulse-sub">${pendingVerify > 0 ? "รอตรวจ / ต้องแก้ไข" : "ตรวจครบแล้ว"}</span>
         </button>
@@ -3317,7 +3358,7 @@
         }
         if (e.kind === "project") {
           const tplSpec = PROJECT_TEMPLATES[e.template] || PROJECT_TEMPLATES.standard;
-          const kindLabel = e.subKind === "appoint" ? "Appointment (วันนัด)" : "Work Period (ช่วงทำงาน)";
+          const kindLabel = e.subKind === "appoint" ? "วันนัดหมาย" : "ช่วงทำงาน";
           return `
             <div class="ev-item prj-card-${esc(e.template)}">
               <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap;">
@@ -3329,18 +3370,17 @@
                   </div>
                   <strong style="font-size:14px;">${esc(e.title)}</strong>
                 </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="openProjectDetail('${escJsAttr(e.projectId)}')">Open Project →</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openProjectDetail('${escJsAttr(e.projectId)}')">เปิดโปรเจกต์ →</button>
               </div>
               <div class="doc-sub" style="margin-top:4px;">ลูกค้า: ${esc(e.customer || "-")} · ${esc(e.rangeLabel)}</div>
             </div>`;
         }
         const badge = e.status === "สำเร็จ" ? "tag-ok" : (e.status === "ยกเลิก" ? "tag-err" : "tag-warn");
-        const stEn = e.status === "สำเร็จ" ? "Done" : (e.status === "ยกเลิก" ? "Cancelled" : "Pending");
         return `
           <div class="ev-item">
             <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
               <strong style="font-size:14px;"><span class="num">${esc(e.time)}</span> · ${esc(e.task)}</strong>
-              <span class="tag ${badge}">${stEn}</span>
+              <span class="tag ${badge}">${esc(e.status || "ยังไม่เสร็จ")}</span>
             </div>
             <div class="doc-sub" style="margin:4px 0 10px;">ผู้รับผิดชอบ: ${esc(e.assignee)}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3419,7 +3459,7 @@
             </td>
             <td class="amt num">${esc(l.amt)}</td>
             <td>${esc(l.by)}</td>
-            <td><span class="tag ${cls}">${esc(st)}</span></td>
+            <td><span class="tag ${cls}">${esc(thVerifyLabel_(st))}</span></td>
             <td style="white-space:nowrap;">
               ${l.url ? `<a class="btn btn-outline btn-sm" href="${esc(authDriveUrl(l.url))}" target="_blank" rel="noopener noreferrer">ดู</a>` : ""}
               <button class="btn btn-outline btn-sm" onclick="openEditLog(${l.row})">แก้ไข</button>
@@ -3444,7 +3484,7 @@
                 <div class="m-sub">
                   <span class="tag ${docTypeTagClass(l.docType)}">${esc(l.docType)}</span>
                   <span class="co-pill ${companyPillClass(l.company)}">${esc(l.company || "Nontakarn")}</span>
-                  <span class="tag ${cls}">${esc(st)}</span>
+                  <span class="tag ${cls}">${esc(thVerifyLabel_(st))}</span>
                 </div>
                 <div class="vendor-name" style="margin-top:6px;">${esc(l.vendor)}</div>
               </div>
@@ -3479,7 +3519,7 @@
           if (!res || !res.ok) return handleApiError_(res, "ไม่สำเร็จ");
           const log = (STATE.logs || []).find(l => (receiptId && l.receiptId === receiptId) || l.row === row);
           if (log) log.verifyStatus = status;
-          toast(`อัปเดตสถานะเป็น ${status}`);
+          toast(`อัปเดตสถานะเป็น ${thVerifyLabel_(status)}`);
           renderVerify();
           renderExpenses();
           refreshBadgesAndPulse_();
@@ -3499,7 +3539,7 @@
       if (!items.length) return toast("ไม่มีรายการรอตรวจที่แสดงอยู่");
       openConfirm(
         "ยืนยันตรวจผ่านทั้งหมด",
-        `ต้องการอนุมัติตรวจผ่าน <strong>${items.length}</strong> รายการที่แสดงอยู่เป็น Verified ใช่หรือไม่?`,
+        `ต้องการอนุมัติตรวจผ่าน <strong>${items.length}</strong> รายการที่แสดงอยู่เป็น ตรวจผ่านแล้ว ใช่หรือไม่?`,
         `ตรวจผ่าน ${items.length} รายการ`,
         () => {
           callApi("bulkVerifyLogs", "apiBulkVerifyLogs", [SESSION_TOKEN, items, "Verified"], res => {
@@ -3573,17 +3613,17 @@
     }
 
     const PROJECT_TEMPLATES = {
-      standard: { badge: "Product + Install", label: "Product + Install (ขายสินค้า + ติดตั้ง — 6 ขั้น)", skipped: [] },
-      service_wht: { badge: "Service (WHT)", label: "Service (WHT) — งานบริการ / จ้างทำของ (เน้น 50 ทวิ)", skipped: ["po", "delivery"] },
-      product_only: { badge: "Product Sale", label: "Product Sale — ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)", skipped: ["wht"] },
-      procurement: { badge: "Procurement", label: "Procurement — จัดซื้อ / ผู้รับเหมา (ฝั่งรายจ่าย)", skipped: ["iv"] }
+      standard: { badge: "ขายสินค้า + ติดตั้ง", label: "ขายสินค้า + ติดตั้ง (ครบ 6 ขั้น)", skipped: [] },
+      service_wht: { badge: "งานบริการ (หัก ณ ที่จ่าย)", label: "งานบริการ / จ้างทำของ (เน้น 50 ทวิ)", skipped: ["po", "delivery"] },
+      product_only: { badge: "ขายสินค้าทั่วไป", label: "ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)", skipped: ["wht"] },
+      procurement: { badge: "จัดซื้อ / จ้างผู้รับเหมา", label: "จัดซื้อ / จ้างผู้รับเหมา (ฝั่งรายจ่าย)", skipped: ["iv"] }
     };
     const PROJECT_STEPS = [
-      { key: "qt", short: "1. QT", title: "ใบเสนอราคา (Quotation)", hint: "ออก QT เสนอลูกค้า หรืออัปโหลด QT จากฝั่งคู่ค้า/ผู้ขาย", issueType: "QT", uploadFlow: "รายจ่าย", uploadNote: "ใบเสนอราคา (QT ฝั่งเขา)", uploadLabel: "อัปโหลด QT (ฝั่งเขา)" },
-      { key: "po", short: "2. PO", title: "ใบสั่งซื้อ (Purchase Order)", hint: "ออก PO สั่งของ หรือรับ PO จากลูกค้า", issueType: "PO", uploadFlow: "รายจ่าย", uploadNote: "ใบสั่งซื้อ PO" },
-      { key: "delivery", short: "3. ส่งมอบ", title: "ส่งมอบสินค้า / ตัด Serial", hint: "ตัดสต็อก Serial ให้โปรเจกต์ หรือติ๊กส่งมอบแล้ว", manualAction: true },
-      { key: "iv", short: "4. วางบิล", title: "ใบแจ้งหนี้ / วางบิล (Invoice)", hint: "ออกใบวางบิลเรียกเก็บเงินลูกค้า", issueType: "IV", uploadFlow: "รายรับ", uploadNote: "ใบแจ้งหนี้/วางบิล" },
-      { key: "payment", short: "5. รับ-จ่าย", title: "ใบกำกับภาษี / ใบเสร็จ / สลิป", hint: "ออก TX/RC หรือแนบสลิปโอนเงินจริง", issueType: "TX", issueAlt: "RC", uploadFlow: "", uploadNote: "สลิปโอนเงิน/ใบเสร็จ" },
+      { key: "qt", short: "1. เสนอราคา", title: "ใบเสนอราคา (QT)", hint: "ออกใบเสนอราคาให้ลูกค้า หรืออัปโหลดใบเสนอราคาจากฝั่งคู่ค้า", issueType: "QT", uploadFlow: "รายจ่าย", uploadNote: "ใบเสนอราคา (QT ฝั่งเขา)", uploadLabel: "อัปโหลดใบเสนอราคา (ฝั่งเขา)" },
+      { key: "po", short: "2. ใบสั่งซื้อ", title: "ใบสั่งซื้อ (PO)", hint: "ออกใบสั่งซื้อให้ร้านค้า หรือรับใบสั่งซื้อจากลูกค้า", issueType: "PO", uploadFlow: "รายจ่าย", uploadNote: "ใบสั่งซื้อ PO" },
+      { key: "delivery", short: "3. ส่งมอบ", title: "ส่งมอบสินค้า / ตัดซีเรียล", hint: "ตัดสต็อกซีเรียลให้โปรเจกต์ หรือติ๊กส่งมอบแล้ว", manualAction: true },
+      { key: "iv", short: "4. วางบิล", title: "ใบแจ้งหนี้ / วางบิล (IV)", hint: "ออกใบวางบิลเรียกเก็บเงินลูกค้า (ถ้าโอนก่อนส่งข้ามได้)", issueType: "IV", uploadFlow: "รายรับ", uploadNote: "ใบแจ้งหนี้/วางบิล" },
+      { key: "payment", short: "5. ใบกำกับ/เสร็จ", title: "ใบกำกับภาษี / ใบเสร็จ / สลิป", hint: "ออก TX/RC (มีต้นฉบับ+สำเนา) หรือแนบสลิปโอนเงินจริง", issueType: "TX", issueAlt: "RC", uploadFlow: "", uploadNote: "สลิปโอนเงิน/ใบเสร็จ" },
       { key: "wht", short: "6. 50 ทวิ", title: "หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)", hint: "แนบใบ 50 ทวิ เพื่อส่งปิดงบบัญชี", uploadFlow: "", uploadNote: "50 ทวิ (หัก ณ ที่จ่าย)" }
     ];
     let OPEN_PROJECT_DETAIL_ID = "";
@@ -3660,8 +3700,8 @@
         const profitCls = p.netProfit >= 0 ? "amt-in" : "amt-out";
         const statusSel = isTeam ? `
           <select style="width:auto;" onchange="changeProjectStatus('${escJsAttr(p.projectId)}', this.value)">
-            ${["Active", "Completed", "Cancelled"].map(s => `<option value="${s}" ${p.status === s ? "selected" : ""}>${s}</option>`).join("")}
-          </select>` : `<span class="tag tag-teal">${esc(p.status)}</span>`;
+            ${["Active", "Completed", "Cancelled"].map(s => `<option value="${s}" ${p.status === s ? "selected" : ""}>${esc(thProjectStatus_(s))}</option>`).join("")}
+          </select>` : `<span class="tag tag-teal">${esc(thProjectStatus_(p.status))}</span>`;
         const prjStripe = p.status === "Active" ? `prj-card-${pipe.wf.template}` : (p.status === "Completed" ? "m-item-teal" : "m-item-slate");
         const miniRail = pipe.steps.map((s, idx) => {
           const icon = s.state === "done" ? "✓" : (s.state === "next" ? "→" : (s.state === "skip" ? "–" : ""));
@@ -3695,7 +3735,7 @@
             <div class="prj-mini-rail">${miniRail}</div>
             <div style="font-size:12px;color:var(--ink-muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <span>ความคืบหน้า: <strong class="num">${pipe.doneCount}/${pipe.activeCount}</strong> (${pct}%)${pipe.nextStep ? ` · ถัดไป: <strong style="color:var(--brand);">${esc(pipe.nextStep.title)}</strong>` : " · <strong>ครบทุกขั้นตอนแล้ว</strong>"}</span>
-              ${pipe.whtExpected > 0 && !pipe.steps.find(x => x.key === "wht").isDone && !pipe.steps.find(x => x.key === "wht").isSkip ? `<span class="tag tag-wht">WHT Pending (${fmtNum(pipe.whtExpected)} ฿)</span>` : ""}
+              ${pipe.whtExpected > 0 && !pipe.steps.find(x => x.key === "wht").isDone && !pipe.steps.find(x => x.key === "wht").isSkip ? `<span class="tag tag-wht">รอใบ 50 ทวิ (${fmtNum(pipe.whtExpected)} ฿)</span>` : ""}
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:10px;background:#f8fafc;border-radius:10px;border:1px solid var(--border);">
               <div><div style="font-size:12px;color:var(--ink-muted);">รายรับ (+)</div><div class="num amt-in" style="font-weight:700;">+${fmtNum(p.totalIncome)}</div></div>
@@ -3709,7 +3749,7 @@
               <span>Serial ส่งมอบ: <strong>${pipe.serials.length}</strong></span>
               <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="openProjectDetail('${escJsAttr(p.projectId)}')">เปิดดูขั้นตอน & เอกสาร →</button>
               ${pipe.logs.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="jumpToProjectBills('${escJsAttr(p.projectId)}')">ดูบิลทั้งหมด</button>` : ""}
-              ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteProject('${escJsAttr(p.projectId)}','${escJsAttr(p.title)}')">Delete</button>` : ""}
+              ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteProject('${escJsAttr(p.projectId)}','${escJsAttr(p.title)}')">ลบ</button>` : ""}
             </div>
           </article>`;
       }).join("");
@@ -3743,16 +3783,16 @@
 
       const stepsHtml = pipe.steps.map(s => {
         const stateTag = s.state === "done"
-          ? `<span class="tag tag-ok">Done</span>`
-          : (s.state === "next" ? `<span class="tag tag-slip">Next</span>`
-            : (s.state === "skip" ? `<span class="tag">Skipped</span>` : `<span class="tag">Pending</span>`));
+          ? `<span class="tag tag-ok">เสร็จแล้ว</span>`
+          : (s.state === "next" ? `<span class="tag tag-slip">ขั้นถัดไป</span>`
+            : (s.state === "skip" ? `<span class="tag">ข้ามขั้นนี้</span>` : `<span class="tag">รอดำเนินการ</span>`));
 
         const docsHtml = s.docs.length ? s.docs.map(entry => {
           if (entry.kind === "issued") {
             const d = entry.item;
             const muted = d.status === "Cancelled" ? "opacity:.55;" : "";
             return `<div class="prj-doc-row" style="${muted}">
-              <div><strong class="num">${esc(d.docId)}</strong> · <span class="tag">${esc(d.status)}</span> · <span class="num">${fmtNum(d.grandTotal)} ฿</span></div>
+              <div><strong class="num">${esc(d.docId)}</strong> · <span class="tag">${esc(thIssuedStatus_(d.status))}</span> · <span class="num">${fmtNum(d.grandTotal)} ฿</span></div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 ${d.pdfUrl ? `<a class="btn btn-outline btn-sm" href="${esc(authDriveUrl(d.pdfUrl))}" target="_blank" rel="noopener noreferrer">เปิด PDF</a>` : ""}
                 ${isTeam ? `<button type="button" class="btn btn-outline btn-sm" onclick="openMoveProjectDoc('issued','${escJsAttr(d.docId)}',0,'${escJsAttr(p.projectId)}')">ย้าย</button><button type="button" class="btn btn-danger btn-sm" onclick="confirmUnlinkProjectDoc('issued','${escJsAttr(d.docId)}',0)">เอาออก</button>` : ""}
@@ -3761,12 +3801,12 @@
           }
           if (entry.kind === "log") {
             const l = entry.item;
-            const sideBadge = s.key === "qt" ? ` <span class="tag tag-slip">QT ฝั่งเขา</span>` : "";
+            const sideBadge = s.key === "qt" ? ` <span class="tag tag-slip">ใบเสนอราคาฝั่งเขา</span>` : "";
             const noteText = l.userNote ? ` · <span style="color:#0369a1;">${esc(l.userNote)}</span>` : "";
             return `<div class="prj-doc-row">
               <div><strong class="num">${esc(l.receiptId)}</strong> · ${esc(l.docType || l.flow)}${sideBadge} · <span class="num">${esc(l.amt || "-")}</span>${noteText}</div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                <span class="tag">${esc(l.verifyStatus || "-")}</span>
+                <span class="tag">${esc(thVerifyLabel_(l.verifyStatus))}</span>
                 ${l.url ? `<a class="btn btn-outline btn-sm" href="${esc(authDriveUrl(l.url))}" target="_blank" rel="noopener noreferrer">เปิดไฟล์</a>` : ""}
                 ${stockBtnForLog(l)}
                 ${isTeam ? `<button type="button" class="btn btn-outline btn-sm" onclick="openMoveProjectDoc('log','${escJsAttr(l.receiptId)}',${Number(l.row) || 0},'${escJsAttr(p.projectId)}')">ย้าย</button><button type="button" class="btn btn-danger btn-sm" onclick="confirmUnlinkProjectDoc('log','${escJsAttr(l.receiptId)}',${Number(l.row) || 0})">เอาออก</button>` : ""}
@@ -3774,7 +3814,7 @@
             </div>`;
           }
           const sr = entry.item;
-          return `<div class="prj-doc-row"><div><strong class="num">${esc(sr.serial)}</strong> · ${esc(sr.productNumber)} (Lot ${esc(sr.lotNumber)})</div><span class="tag tag-teal">${esc(sr.status)}</span></div>`;
+          return `<div class="prj-doc-row"><div><strong class="num">${esc(sr.serial)}</strong> · ${esc(sr.productNumber)} (ล็อต ${esc(sr.lotNumber)})</div><span class="tag tag-teal">${esc(thSerialStatus_(sr.status))}</span></div>`;
         }).join("") : `<div style="font-size:12px;color:var(--ink-muted);">ยังไม่มีเอกสารในขั้นตอนนี้</div>`;
 
         const btns = [];
@@ -3787,16 +3827,16 @@
             if (!hasActiveTaxOrReceipt) {
               if (s.issueType) {
                 const whtDef = (pipe.wf.template === "service_wht") ? 3 : 0;
-                btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:${whtDef}})">+ ออก ${s.issueType} (PDF)</button>`);
+                btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:${whtDef}})">+ ออก${esc(ISS_LABELS[s.issueType] || s.issueType)}</button>`);
               }
               if (s.issueAlt) {
-                btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="openIssueDocModal({docType:'${s.issueAlt}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}'})">+ ออก ${s.issueAlt}</button>`);
+                btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="openIssueDocModal({docType:'${s.issueAlt}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}'})">+ ออก${esc(ISS_LABELS[s.issueAlt] || s.issueAlt)}</button>`);
               }
             }
           } else if (s.issueType) {
             const hasActiveStepDoc = s.docs.some(x => x.kind !== "issued" || x.item.status !== "Cancelled");
             if (!hasActiveStepDoc) {
-              btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:0})">+ ออก ${s.issueType} (PDF)</button>`);
+              btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:0})">+ ออก${esc(ISS_LABELS[s.issueType] || s.issueType)}</button>`);
             }
           }
           if (s.uploadNote) {
@@ -4159,7 +4199,7 @@
           if (!res || !res.ok) return handleApiError_(res, "อัปเดตไม่สำเร็จ");
           const p = (STATE.projects || []).find(x => x.projectId === projectId);
           if (p) p.status = status;
-          toast(`อัปเดต ${projectId} → ${status}`);
+          toast(`อัปเดต ${projectId} → ${thProjectStatus_(status)}`);
           renderProjects();
           renderCalendar();
           refreshBadgesAndPulse_();
@@ -4349,7 +4389,7 @@
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <strong class="num">Lot: ${esc(l.lotNumber)}</strong>
                       <span style="font-size:11.5px;color:var(--ink-muted);">(${esc(l.lotId)})</span>
-                      <span class="tag ${stCls}">${esc(l.status)}</span>
+                      <span class="tag ${stCls}">${esc(thLotStatus_(l.status))}</span>
                       ${l.expiryDate ? `<span class="num" style="font-size:12px;color:var(--ink-muted);">หมดอายุ: ${esc(fmtDispDate(l.expiryDate))}</span>` : ""}
                     </div>
                     <div class="doc-sub" style="margin-top:2px;">ทุน ${fmtNum(l.unitCost)} ฿ · ซัพพลายเออร์: ${esc(l.supplier || "-")}${l.purchaseReceiptId ? " · บิล: " + esc(l.purchaseReceiptId) : ""}</div>
@@ -4376,8 +4416,8 @@
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <strong class="num" style="font-size:14px;color:var(--accent-dark);">${esc(p.productNumber)}</strong>
                     <span class="co-pill">${esc(p.company)}</span>
-                    <span class="tag ${p.trackingMode === "Lot+Serial" ? "tag-tax" : "tag-teal"}">${esc(p.trackingMode)}</span>
-                    ${low ? `<span class="tag tag-wht">Low Stock</span>` : ""}
+                    <span class="tag ${p.trackingMode === "Lot+Serial" ? "tag-tax" : "tag-teal"}">${esc(thTrackingLabel_(p.trackingMode))}</span>
+                    ${low ? `<span class="tag tag-wht">สต็อกใกล้หมด</span>` : ""}
                   </div>
                   <div class="doc-title" style="margin-top:3px;">${esc(p.name)}</div>
                   <div class="doc-sub">หมวด: ${esc(p.category || "-")} · ทุน ${fmtNum(p.defaultCost)} / ขาย ${fmtNum(p.defaultPrice)}${rentTxt} · ${pLots.length} ล็อต · ${pSer.length} เครื่อง</div>
@@ -4906,8 +4946,9 @@
       box.innerHTML = list.map(d => {
         const stSel = isTeam ? `
           <select style="width:auto;" onchange="changeIssuedStatus('${escJsAttr(d.docId)}', this.value)">
-            ${["Issued", "Paid", "Cancelled"].map(s => `<option value="${s}" ${d.status === s ? "selected" : ""}>${s}</option>`).join("")}
-          </select>` : `<span class="tag tag-teal">${esc(d.status)}</span>`;
+            ${["Issued", "Paid", "Cancelled"].map(s => `<option value="${s}" ${d.status === s ? "selected" : ""}>${esc(thIssuedStatus_(s))}</option>`).join("")}
+          </select>` : `<span class="tag tag-teal">${esc(thIssuedStatus_(d.status))}</span>`;
+        const dupLabel = (d.docType === "QT" || d.docType === "IV") ? "ออกใบถัดไป" : "ทำสำเนา";
         return `
           <article class="doc-row-card">
             <div>
@@ -4929,7 +4970,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               ${stSel}
-              ${isTeam ? `<button type="button" class="btn btn-outline btn-sm" onclick="duplicateIssuedDoc('${escJsAttr(d.docId)}')">ออกต่อ / สำเนา</button>` : ""}
+              ${isTeam ? `<button type="button" class="btn btn-outline btn-sm" onclick="duplicateIssuedDoc('${escJsAttr(d.docId)}')">${dupLabel}</button>` : ""}
               ${d.pdfUrl ? `<a class="btn btn-primary btn-sm" href="${esc(authDriveUrl(d.pdfUrl))}" target="_blank" rel="noopener noreferrer"><span>เปิด PDF</span>${EXT_ICON}</a>` : ""}
             </div>
           </article>`;
@@ -4939,23 +4980,23 @@
     const ISSUE_DOC_RULES = {
       QT: {
         vatLock: false, vatDefault: 7, whtLock: true,
-        banner: "ใบเสนอราคา (QT): ใส่ส่วนลดและเลือก VAT 7% ตามปกติ · ล็อก WHT = 0% (ยังไม่หัก ณ ที่จ่ายในขั้นเสนอราคา)"
+        banner: "ใบเสนอราคา (เรา → ลูกค้า): ส่ง PDF ออนไลน์ได้เลย · ใส่ส่วนลด + VAT 7% ได้ · ล็อกหัก ณ ที่จ่าย 0%"
       },
       PO: {
         vatLock: false, vatDefault: 7, whtLock: true,
-        banner: "ใบสั่งซื้อ (PO): เลือก VAT ตามผู้ขาย (7% จด VAT / 0% บุคคลธรรมดา) · ล็อก WHT = 0% (หัก 50 ทวิ ตอนจ่ายเงินจริง ไม่ใช่ในใบ PO)"
+        banner: "ใบสั่งซื้อ (เรา → ร้านค้า): ส่งออนไลน์ได้เลย · เลือก VAT ตามร้าน (7% / 0%) · ล็อกหัก ณ ที่จ่าย 0% (หัก 50 ทวิ ตอนจ่ายจริง)"
       },
       IV: {
         vatLock: false, vatDefault: 7, whtLock: false,
-        banner: "ใบแจ้งหนี้/วางบิล (IV): เลือก VAT ตามงาน · งานบริการ/ติดตั้งเลือก WHT 3% เพื่อให้ลูกค้าเห็นยอดโอนสุทธิ (ขายสินค้าอย่างเดียว = 0%)"
+        banner: "ใบแจ้งหนี้/วางบิล (เรา → ลูกค้า): ใช้เฉพาะให้เครดิต (ถ้าลูกค้าโอนก่อนส่งข้ามได้) · เลือก VAT/หัก ณ ที่จ่าย เพื่อให้เห็นยอดโอนสุทธิ"
       },
       TX: {
         vatLock: true, vatDefault: 7, whtLock: false,
-        banner: "ใบกำกับภาษี/ใบเสร็จ (TX): ล็อก VAT 7% อัตโนมัติ (ถ้าไม่มี VAT ให้เปลี่ยนเป็น RC) · เลือก WHT ตามประเภทงาน"
+        banner: "ใบกำกับภาษี/ใบเสร็จ (เรา → ลูกค้า): ล็อก VAT 7% · ระบบสร้าง ต้นฉบับ+สำเนา 2 หน้า — ต้องพิมพ์หน้าต้นฉบับส่งลูกค้า (เว้นแต่จด e-Tax)"
       },
       RC: {
         vatLock: true, vatDefault: 0, whtLock: false,
-        banner: "ใบเสร็จรับเงิน (RC): ล็อก VAT 0% อัตโนมัติ (ถ้ามี VAT 7% ให้เปลี่ยนเป็น TX) · เลือก WHT ตามประเภทงาน"
+        banner: "ใบเสร็จรับเงิน (เรา → ลูกค้า, ไม่มี VAT): ล็อก VAT 0% · ระบบสร้าง ต้นฉบับ+สำเนา 2 หน้า — ส่งหน้าต้นฉบับให้ลูกค้า"
       }
     };
 
@@ -4992,7 +5033,27 @@
         if (preferredWht != null) whtEl.value = String(preferredWht);
       }
 
-      if (bannerEl) bannerEl.textContent = rule.banner;
+      const warns = [];
+      const pid = (document.getElementById("idPrj") || {}).value || "";
+      if (pid && ["IV", "TX", "RC"].includes(docType)) {
+        const prj = (STATE.projects || []).find(p => p.projectId === pid);
+        const pipe = prj ? computeProjectPipeline(prj) : null;
+        if (pipe) {
+          const qtStep = pipe.steps.find(s => s.key === "qt");
+          if (qtStep && !qtStep.isSkip && !qtStep.isDone) {
+            warns.push("⚠️ โปรเจกต์นี้ยังไม่มีใบเสนอราคา — ตรวจสอบว่าตกลงราคากับลูกค้าแล้ว");
+          }
+          if (docType === "TX" || docType === "RC") {
+            const hasPaidDoc = (STATE.issuedDocs || []).some(d => d.projectId === pid && (d.docType === "TX" || d.docType === "RC") && d.status !== "Cancelled");
+            if (hasPaidDoc) {
+              warns.push("⚠️ โปรเจกต์นี้เคยออกใบกำกับภาษี/ใบเสร็จแล้ว — ระวังออกต้นฉบับซ้ำ! (หากลูกค้าทำหายต้องออกใบแทน)");
+            }
+          }
+        }
+      }
+      if (bannerEl) {
+        bannerEl.innerHTML = esc(rule.banner) + (warns.length ? `<div style="margin-top:6px;color:#b45309;font-weight:700;">${warns.map(esc).join("<br>")}</div>` : "");
+      }
       recalcIssueTotals();
     }
 
@@ -5057,7 +5118,9 @@
       renderIssueItems();
       applyIssueDocRules(d.whtRate || 0);
       recalcIssueTotals();
-      toast(`คัดลอกจาก ${d.docId} → ${nextType} แล้ว`);
+      const nextLabel = ISS_LABELS[nextType] || nextType;
+      const flowHint = d.docType === "QT" ? " (ถ้าลูกค้าโอนก่อนส่ง เปลี่ยนเป็นใบกำกับภาษี/ใบเสร็จได้เลย)" : "";
+      toast(`คัดลอกจาก ${d.docId} → ${nextLabel} แล้ว${flowHint}`);
     }
 
     function applyPartnerToIssueDoc() {
@@ -5320,11 +5383,11 @@
       const wht = after * (whtR / 100);
       const net = grand - wht;
       document.getElementById("idTotalPreview").innerHTML = `
-        <div style="display:flex;justify-content:space-between;"><span>รวมเป็นเงิน (Subtotal)</span><span class="num">${fmtNum(sub)}</span></div>
-        ${disc > 0 ? `<div style="display:flex;justify-content:space-between;color:#b45309;"><span>ส่วนลด (Discount)</span><span class="num">-${fmtNum(disc)}</span></div>` : ""}
-        <div style="display:flex;justify-content:space-between;"><span>ภาษีมูลค่าเพิ่ม (VAT ${vatR}%)</span><span class="num">${fmtNum(vat)}</span></div>
-        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;border-top:1px solid var(--border);padding-top:4px;"><span>รวมทั้งสิ้น (Grand Total)</span><span class="num">${fmtNum(grand)} ฿</span></div>
-        ${whtR > 0 ? `<div style="display:flex;justify-content:space-between;color:#0f766e;font-weight:700;"><span>หัก ณ ที่จ่าย ${whtR}% (-${fmtNum(wht)}) → ชำระสุทธิ</span><span class="num">${fmtNum(net)} ฿</span></div>` : ""}
+        <div style="display:flex;justify-content:space-between;"><span>รวมเป็นเงิน</span><span class="num">${fmtNum(sub)}</span></div>
+        ${disc > 0 ? `<div style="display:flex;justify-content:space-between;color:#b45309;"><span>ส่วนลด</span><span class="num">-${fmtNum(disc)}</span></div>` : ""}
+        <div style="display:flex;justify-content:space-between;"><span>ภาษีมูลค่าเพิ่ม (${vatR}%)</span><span class="num">${fmtNum(vat)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14.5px;border-top:1px solid var(--border);padding-top:4px;"><span>รวมยอดทั้งสิ้น</span><span class="num">${fmtNum(grand)} ฿</span></div>
+        ${whtR > 0 ? `<div style="display:flex;justify-content:space-between;color:#0f766e;font-weight:700;"><span>หัก ณ ที่จ่าย ${whtR}% (-${fmtNum(wht)}) → ยอดชำระสุทธิ</span><span class="num">${fmtNum(net)} ฿</span></div>` : ""}
       `;
     }
 
@@ -5333,10 +5396,28 @@
       if (!customerName) return toast("กรุณาระบุชื่อลูกค้า / คู่ค้า");
       const validItems = ISSUE_ITEMS.filter(it => String(it.description || "").trim() && Number(it.qty) > 0);
       if (!validItems.length) return toast("กรุณาระบุรายละเอียดและจำนวน (>= 1) อย่างน้อย 1 รายการ");
+      const docType = document.getElementById("idType").value;
+      const taxDigits = document.getElementById("idTax").value.replace(/\D/g, "");
+      const addr = document.getElementById("idAddr").value.trim();
+      if (docType === "TX" && (taxDigits.length !== 13 || !addr)) {
+        openConfirm(
+          "ข้อมูลใบกำกับภาษีเต็มรูปยังไม่ครบ",
+          "ตามมาตรา 86/4 ประมวลรัษฎากร ใบกำกับภาษีเต็มรูปควรระบุ <strong>เลขประจำตัวผู้เสียภาษี 13 หลัก</strong> และ <strong>ที่อยู่ผู้ซื้อ</strong> ให้ครบ มิฉะนั้นผู้ซื้ออาจนำไปใช้ขอคืนภาษีซื้อไม่ได้<br><br>ต้องการกลับไปกรอกเพิ่ม หรือออกเอกสารต่อไป?",
+          "ออกเอกสารต่อไป",
+          () => { closeConfirm(); doSubmitIssueDoc_(); }
+        );
+        return;
+      }
+      doSubmitIssueDoc_();
+    }
+
+    function doSubmitIssueDoc_() {
+      const docType = document.getElementById("idType").value;
+      const customerName = document.getElementById("idCust").value.trim();
       const btn = document.getElementById("btnSaveIssueDoc");
       setBtnBusy_(btn, true, "กำลังสร้าง PDF...");
       callApi("createIssuedDoc", "apiCreateIssuedDoc", [SESSION_TOKEN, {
-          docType: document.getElementById("idType").value,
+          docType,
           company: document.getElementById("idCo").value,
           docDate: document.getElementById("idDate").value,
           dueDate: document.getElementById("idDue").value,
@@ -5353,7 +5434,8 @@
           setBtnBusy_(btn, false);
           if (!res || !res.ok) return handleApiError_(res, "สร้างเอกสารไม่สำเร็จ");
           closeModal("issueDocModal");
-          toast(`สร้าง ${res.docId} และบันทึก PDF ลง Drive แล้ว`);
+          const copyHint = (docType === "TX" || docType === "RC") ? " (PDF มีต้นฉบับ+สำเนา 2 หน้า — ส่งหน้าต้นฉบับให้ลูกค้า)" : "";
+          toast(`สร้าง ${res.docId} และบันทึก PDF ลง Drive แล้ว${copyHint}`);
           loadData(false, true);
         }, err => {
           setBtnBusy_(btn, false);
@@ -5376,7 +5458,7 @@
               });
             }
           }
-          toast(`อัปเดต ${docId} → ${status}`);
+          toast(`อัปเดต ${docId} → ${thIssuedStatus_(status)}`);
           renderIssuedDocs();
           renderExpenses();
           refreshBadgesAndPulse_();
@@ -5453,18 +5535,18 @@
       }
       const sections = [];
       const prjs = (STATE.projects || []).filter(p => smartMatch(`${p.projectId} ${p.title} ${p.customer} ${p.company}`, q)).slice(0, 5);
-      if (prjs.length) sections.push({ label: "โปรเจกต์", items: prjs.map(p => ({ kind: "project", id: p.projectId, title: `${p.projectId} · ${p.title}`, sub: p.customer || p.company, tag: p.status })) });
+      if (prjs.length) sections.push({ label: "โปรเจกต์", items: prjs.map(p => ({ kind: "project", id: p.projectId, title: `${p.projectId} · ${p.title}`, sub: p.customer || p.company, tag: thProjectStatus_(p.status) })) });
 
       const bills = getFinanceLogs().filter(l => smartMatch(`${l.receiptId} ${l.vendor} ${l.sum} ${l.projectId} ${l.docType}`, q)).slice(0, 5);
       if (bills.length) sections.push({ label: "บิลรับ-จ่าย", items: bills.map(l => ({ kind: "bill", id: l.receiptId || l.vendor, q: l.receiptId || l.vendor, title: l.vendor || l.docType, sub: `${l.receiptId || ""} · ${l.amt} ฿`, tag: l.docType })) });
 
       const iss = (STATE.issuedDocs || []).filter(d => smartMatch(`${d.docId} ${d.customerName} ${d.projectId} ${d.docType}`, q)).slice(0, 5);
-      if (iss.length) sections.push({ label: "เอกสาร PDF ที่ออก", items: iss.map(d => ({ kind: "issued", id: d.docId, title: `${d.docId} · ${d.customerName}`, sub: `${fmtNum(d.grandTotal)} ฿`, tag: d.docType })) });
+      if (iss.length) sections.push({ label: "เอกสาร PDF ที่ออก", items: iss.map(d => ({ kind: "issued", id: d.docId, title: `${d.docId} · ${d.customerName}`, sub: `${fmtNum(d.grandTotal)} ฿`, tag: ISS_LABELS[d.docType] || d.docType })) });
 
       const inv = STATE.inventory || { products: [], serials: [] };
       const invHits = [
         ...(inv.products || []).filter(p => smartMatch(`${p.productNumber} ${p.name} ${p.category}`, q)).slice(0, 5).map(p => ({ kind: "inv", id: p.productNumber, title: `${p.productNumber} · ${p.name}`, sub: `คงเหลือ ${p.totalStock || 0} ${p.unit || "ชิ้น"}`, tag: p.company })),
-        ...(inv.serials || []).filter(s => smartMatch(`${s.serialNumber} ${s.productNumber} ${s.customer} ${s.projectId}`, q)).slice(0, 5).map(s => ({ kind: "inv", id: s.serialNumber, title: `SN: ${s.serialNumber}`, sub: `${s.productNumber}${s.customer ? " · " + s.customer : ""}`, tag: s.status }))
+        ...(inv.serials || []).filter(s => smartMatch(`${s.serialNumber} ${s.productNumber} ${s.customer} ${s.projectId}`, q)).slice(0, 5).map(s => ({ kind: "inv", id: s.serialNumber, title: `SN: ${s.serialNumber}`, sub: `${s.productNumber}${s.customer ? " · " + s.customer : ""}`, tag: thSerialStatus_(s.status) }))
       ].slice(0, 5);
       if (invHits.length) sections.push({ label: "คลังสินค้า & Serial", items: invHits });
 
