@@ -701,11 +701,21 @@
     .tpl-standard { background: #f0fdfa !important; color: #0f766e !important; border-color: #99f6e4 !important; }
     .tpl-service_wht { background: #f5f3ff !important; color: #6d28d9 !important; border-color: #ddd6fe !important; }
     .tpl-product_only { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
-    .tpl-procurement { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a !important; }
+    .tpl-rental_income { background: #eef2ff !important; color: #4338ca !important; border-color: #c7d2fe !important; }
+    .tpl-cash_sale { background: #ecfdf5 !important; color: #047857 !important; border-color: #a7f3d0 !important; }
+    .tpl-buy_goods { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a !important; }
+    .tpl-hire_contractor { background: #fff1f2 !important; color: #be123c !important; border-color: #fecdd3 !important; }
+    .tpl-buy_and_hire, .tpl-procurement { background: #fef3c7 !important; color: #92400e !important; border-color: #fcd34d !important; }
+    .tpl-rent_expense { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
     .prj-card-standard { border-left: 4px solid #0d9488; }
     .prj-card-service_wht { border-left: 4px solid #7c3aed; }
     .prj-card-product_only { border-left: 4px solid #2563eb; }
-    .prj-card-procurement { border-left: 4px solid #d97706; }
+    .prj-card-rental_income { border-left: 4px solid #4f46e5; }
+    .prj-card-cash_sale { border-left: 4px solid #059669; }
+    .prj-card-buy_goods { border-left: 4px solid #d97706; }
+    .prj-card-hire_contractor { border-left: 4px solid #e11d48; }
+    .prj-card-buy_and_hire, .prj-card-procurement { border-left: 4px solid #b45309; }
+    .prj-card-rent_expense { border-left: 4px solid #64748b; }
     .cal-ev.prj-ev { font-weight: 700; border: 1px solid transparent; }
     .cal-ev.rent-ev { background: #f3e8ff; color: #6b21a8; font-weight: 700; border: 1px solid #e9d5ff; }
     .cal-ev.rent-ev.overdue { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
@@ -1478,7 +1488,8 @@
           <div class="field"><label for="newPrjCust">ลูกค้า</label><input id="newPrjCust" type="text" placeholder="ชื่อลูกค้า / รพ."></div>
           <div class="field"><label for="newPrjDate">วันที่เริ่ม</label><input id="newPrjDate" type="date"></div>
         </div>
-        <div class="field"><label for="newPrjTemplate">รูปแบบขั้นตอนเอกสาร</label><select id="newPrjTemplate"><option value="standard">ขายสินค้า + ติดตั้ง (ครบ 6 ขั้น)</option><option value="service_wht">งานบริการ / จ้างทำของ (เน้น 50 ทวิ)</option><option value="product_only">ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)</option><option value="procurement">จัดซื้อ / จ้างผู้รับเหมา (ฝั่งรายจ่าย)</option></select></div>
+        <div class="field"><label for="newPrjTemplate">ชนิดโปรเจกต์ / รูปแบบขั้นตอน</label><select id="newPrjTemplate"></select></div>
+        <div class="field"><label for="newPrjPayTerm">เงื่อนไขการชำระเงิน</label><select id="newPrjPayTerm"><option value="">ปกติ (ตามชนิดโปรเจกต์)</option><option value="cash">จ่ายสด / โอนทันที</option><option value="credit">เครดิต (วางบิลก่อนจ่าย)</option><option value="installment">จ่ายเป็นงวด / มัดจำ</option></select></div>
         <div class="modal-grid-3">
           <div class="field"><label for="newPrjAppoint">วันนัดหมาย</label><input id="newPrjAppoint" type="date"></div>
           <div class="field"><label for="newPrjWorkStart">เริ่มทำงาน</label><input id="newPrjWorkStart" type="date"></div>
@@ -3357,7 +3368,7 @@
             </div>`;
         }
         if (e.kind === "project") {
-          const tplSpec = PROJECT_TEMPLATES[e.template] || PROJECT_TEMPLATES.standard;
+          const tplSpec = getProjectTplSpec_(e.template);
           const kindLabel = e.subKind === "appoint" ? "วันนัดหมาย" : "ช่วงทำงาน";
           return `
             <div class="ev-item prj-card-${esc(e.template)}">
@@ -3613,11 +3624,31 @@
     }
 
     const PROJECT_TEMPLATES = {
-      standard: { badge: "ขายสินค้า + ติดตั้ง", label: "ขายสินค้า + ติดตั้ง (ครบ 6 ขั้น)", skipped: [] },
-      service_wht: { badge: "งานบริการ (หัก ณ ที่จ่าย)", label: "งานบริการ / จ้างทำของ (เน้น 50 ทวิ)", skipped: ["po", "delivery"] },
-      product_only: { badge: "ขายสินค้าทั่วไป", label: "ขายสินค้าทั่วไป (ไม่มี 50 ทวิ)", skipped: ["wht"] },
-      procurement: { badge: "จัดซื้อ / จ้างผู้รับเหมา", label: "จัดซื้อ / จ้างผู้รับเหมา (ฝั่งรายจ่าย)", skipped: ["iv"] }
+      product_only: { group: "income", badge: "ขายสินค้าอย่างเดียว", label: "ขายสินค้าอย่างเดียว (ไม่มี 50 ทวิ)", skipped: ["wht"], defaultWht: 0 },
+      standard: { group: "income", badge: "ขายสินค้า + ติดตั้ง", label: "ขายสินค้า + ติดตั้ง/บริการ (ครบ 6 ขั้น · 50 ทวิ 3%)", skipped: [], defaultWht: 3 },
+      service_wht: { group: "income", badge: "งานบริการ (3%)", label: "งานบริการ / อบรม / ซ่อมบำรุง (50 ทวิ 3%)", skipped: ["po", "delivery"], defaultWht: 3 },
+      rental_income: { group: "income", badge: "ให้เช่าเครื่อง (5%)", label: "ให้เช่าสินค้า / เช่าเครื่อง (50 ทวิ 5%)", skipped: ["po"], defaultWht: 5 },
+      cash_sale: { group: "income", badge: "ขายสด / โอนทันที", label: "ขายสด / โอนจ่ายทันที (ส่งมอบ + ใบเสร็จ)", skipped: ["qt", "po", "iv", "wht"], defaultWht: 0 },
+      buy_goods: { group: "expense", badge: "จัดซื้อสินค้า", label: "จัดซื้อสินค้า / วัสดุอย่างเดียว (ไม่มี 50 ทวิ)", skipped: ["iv", "wht"], defaultWht: 0 },
+      hire_contractor: { group: "expense", badge: "จ้างผู้รับเหมา (3%)", label: "จ้างผู้รับเหมา / จ้างบริการอย่างเดียว (เราออก 50 ทวิ 3%)", skipped: ["iv"], defaultWht: 3 },
+      buy_and_hire: { group: "expense", badge: "จัดซื้อ + จ้างผู้รับเหมา", label: "จัดซื้อ + จ้างผู้รับเหมา/ติดตั้ง (เราออก 50 ทวิ 3%)", skipped: ["iv"], defaultWht: 3 },
+      rent_expense: { group: "expense", badge: "เช่าอุปกรณ์/สถานที่ (5%)", label: "เช่าอุปกรณ์ / เช่าสถานที่ ฝั่งจ่าย (เราออก 50 ทวิ 5%)", skipped: ["iv"], defaultWht: 5 }
     };
+    function getProjectTplSpec_(key) {
+      const k = key === "procurement" ? "buy_and_hire" : key;
+      return PROJECT_TEMPLATES[k] || PROJECT_TEMPLATES.standard;
+    }
+    function buildProjectTemplateOptionsHtml_(selectedKey) {
+      const sel = selectedKey === "procurement" ? "buy_and_hire" : (PROJECT_TEMPLATES[selectedKey] ? selectedKey : "standard");
+      const inc = Object.keys(PROJECT_TEMPLATES).filter(k => PROJECT_TEMPLATES[k].group === "income")
+        .map(k => `<option value="${k}" ${sel === k ? "selected" : ""}>${esc(PROJECT_TEMPLATES[k].label)}</option>`).join("");
+      const exp = Object.keys(PROJECT_TEMPLATES).filter(k => PROJECT_TEMPLATES[k].group === "expense")
+        .map(k => `<option value="${k}" ${sel === k ? "selected" : ""}>${esc(PROJECT_TEMPLATES[k].label)}</option>`).join("");
+      return `<optgroup label="ฝั่งรายรับ (ขาย / บริการ / เช่า)">${inc}</optgroup><optgroup label="ฝั่งรายจ่าย (จัดซื้อ / จ้างผู้รับเหมา / เช่า)">${exp}</optgroup>`;
+    }
+    function thPayTermLabel_(t) {
+      return { cash: "จ่ายสด/โอนทันที", credit: "เครดิต (วางบิล)", installment: "จ่ายเป็นงวด" }[String(t || "").trim()] || "";
+    }
     const PROJECT_STEPS = [
       { key: "qt", short: "1. เสนอราคา", title: "ใบเสนอราคา (QT)", hint: "ออกใบเสนอราคาให้ลูกค้า หรืออัปโหลดใบเสนอราคาจากฝั่งคู่ค้า", issueType: "QT", uploadFlow: "รายจ่าย", uploadNote: "ใบเสนอราคา (QT ฝั่งเขา)", uploadLabel: "อัปโหลดใบเสนอราคา (ฝั่งเขา)" },
       { key: "po", short: "2. ใบสั่งซื้อ", title: "ใบสั่งซื้อ (PO)", hint: "ออกใบสั่งซื้อให้ร้านค้า หรือรับใบสั่งซื้อจากลูกค้า", issueType: "PO", uploadFlow: "รายจ่าย", uploadNote: "ใบสั่งซื้อ PO" },
@@ -3708,7 +3739,9 @@
           const line = idx < pipe.steps.length - 1 ? `<span class="prj-mini-line ${s.state === "done" ? "done" : ""}"></span>` : "";
           return `<span class="prj-mini-dot ${s.state}">${icon ? icon + " " : ""}${esc(s.short)}</span>${line}`;
         }).join("");
-        const tplSpec = PROJECT_TEMPLATES[pipe.wf.template] || PROJECT_TEMPLATES.standard;
+        const tplSpec = getProjectTplSpec_(pipe.wf.template);
+        const payTermText = thPayTermLabel_(pipe.wf.paymentTerm);
+        const partyLabel = tplSpec.group === "expense" ? "คู่ค้า" : "ลูกค้า";
         const canDelete = isTeam;
         const schedChips = [
           pipe.wf.appointDate ? `<span class="prj-date-pill">นัด: <strong class="num">${esc(fmtDispDate(pipe.wf.appointDate))}</strong></span>` : "",
@@ -3723,10 +3756,11 @@
                   <strong class="num" style="color:var(--brand);">${esc(p.projectId)}</strong>
                   <span class="co-pill ${companyPillClass(p.company)}">${esc(p.company)}</span>
                   <span class="tag tpl-${esc(pipe.wf.template)}">${esc(tplSpec.badge)}</span>
+                  ${payTermText ? `<span class="tag tag-slip">${esc(payTermText)}</span>` : ""}
                   <span style="font-size:12px;color:var(--ink-muted);" class="num">${esc(fmtDispDate(p.startDate))}</span>
                 </div>
                 <button type="button" onclick="openProjectDetail('${escJsAttr(p.projectId)}')" style="background:none;border:none;padding:2px 0;text-align:left;cursor:pointer;font-size:16px;font-weight:700;color:var(--ink);">${esc(p.title)}</button>
-                <div style="font-size:12.5px;color:var(--ink-muted);">ลูกค้า: ${esc(p.customer || "-")}${p.note ? " · " + esc(p.note) : ""}</div>
+                <div style="font-size:12.5px;color:var(--ink-muted);">${partyLabel}: ${esc(p.customer || "-")}${p.note ? " · " + esc(p.note) : ""}</div>
                 ${schedChips ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">${schedChips}</div>` : ""}
               </div>
               <div style="display:flex;gap:6px;align-items:center;">${statusSel}</div>
@@ -3767,7 +3801,14 @@
       if (!p || !body) return;
       const isTeam = STATE.user && ["admin", "manager", "management"].includes(String(STATE.user.role || "").toLowerCase());
       const pipe = computeProjectPipeline(p);
-      const whtNote = pipe.whtExpected > 0 ? ` · มียอดหัก ณ ที่จ่ายรอรับ ${fmtNum(pipe.whtExpected)} ฿` : "";
+      const tplSpec = getProjectTplSpec_(pipe.wf.template);
+      const isExpenseSide = tplSpec.group === "expense";
+      const isInstallment = pipe.wf.paymentTerm === "installment";
+      const payTermText = thPayTermLabel_(pipe.wf.paymentTerm);
+      const partyLabel = isExpenseSide ? "คู่ค้า" : "ลูกค้า";
+      const whtNote = isExpenseSide
+        ? ` · เราต้องออก 50 ทวิให้คู่ค้า (${tplSpec.defaultWht || 3}% ทุกครั้งที่จ่าย)`
+        : (pipe.whtExpected > 0 ? ` · มียอดหัก ณ ที่จ่ายรอรับ ${fmtNum(pipe.whtExpected)} ฿` : "");
       const receivedRecIds = new Set(((STATE.inventory && STATE.inventory.lots) || []).map(x => String(x.purchaseReceiptId || "").trim().toUpperCase()).filter(Boolean));
       const stockBtnForLog = l => {
         if (!isTeam || l.flow === "รายรับ") return "";
@@ -3776,12 +3817,27 @@
         return `<button type="button" class="btn btn-outline btn-sm" onclick="receiveStockFromLog(this,'${escJsAttr(l.receiptId)}',${Number(l.row) || 0},'${escJsAttr(p.projectId)}')">+ รับเข้าคลัง</button>`;
       };
 
+      const stepDisplayFor_ = s => {
+        if (isExpenseSide) {
+          if (s.key === "qt") return { short: s.short, title: s.title, hint: "อัปโหลดใบเสนอราคา (QT) จากร้านค้า/ผู้รับเหมา" };
+          if (s.key === "po") return { short: s.short, title: "ใบสั่งซื้อ / ใบสั่งจ้าง (PO)", hint: "ออกใบสั่งซื้อ / ใบสั่งจ้าง (PO) ส่งให้คู่ค้า" };
+          if (s.key === "delivery") return { short: "3. รับของ/ตรวจงาน", title: "รับของเข้าสต็อก / ตรวจรับงาน", hint: "กด '+ รับเข้าคลัง' จากบิล หรือติ๊กตรวจรับงานแล้ว" };
+          if (s.key === "iv") return { short: s.short, title: s.title, hint: "แนบใบแจ้งหนี้ / ใบวางบิล (IV) จากคู่ค้า (กรณีเครดิตหรือจ่ายเป็นงวด)" };
+          if (s.key === "payment") return { short: s.short, title: s.title, hint: "แนบสลิปโอนเงิน + ใบกำกับภาษี/ใบเสร็จจากคู่ค้า" + (isInstallment ? " (จ่ายเป็นงวด: แนบได้หลายงวด)" : "") };
+          if (s.key === "wht") return { short: s.short, title: s.title, hint: "เราต้องออกใบ 50 ทวิให้คู่ค้า (หัก " + (tplSpec.defaultWht || 3) + "% ทุกครั้งที่จ่าย) แล้วแนบเก็บส่งบัญชี" };
+        }
+        const extraHint = isInstallment && (s.key === "iv" || s.key === "payment") ? " (จ่ายเป็นงวด: ออก/แนบได้หลายงวด)" : "";
+        return { short: s.short, title: s.title, hint: s.hint + extraHint };
+      };
+
       const railHtml = pipe.steps.map((s, idx) => {
         const badge = s.state === "done" ? "✓" : (s.state === "skip" ? "–" : String(idx + 1));
-        return `<div class="prj-step-node ${s.state}"><div class="prj-step-num">${badge}</div><div style="font-weight:700;">${esc(s.short.replace(/^\d+\.\s*/, ""))}</div></div>`;
+        const dStep = stepDisplayFor_(s);
+        return `<div class="prj-step-node ${s.state}"><div class="prj-step-num">${badge}</div><div style="font-weight:700;">${esc(dStep.short.replace(/^\d+\.\s*/, ""))}</div></div>`;
       }).join("");
 
       const stepsHtml = pipe.steps.map(s => {
+        const dStep = stepDisplayFor_(s);
         const stateTag = s.state === "done"
           ? `<span class="tag tag-ok">เสร็จแล้ว</span>`
           : (s.state === "next" ? `<span class="tag tag-slip">ขั้นถัดไป</span>`
@@ -3819,31 +3875,33 @@
 
         const btns = [];
         if (isTeam && !s.isSkip) {
-          if (s.key === "payment") {
+          const canIssueHere = !isExpenseSide || s.key === "po";
+          if (s.key === "payment" && canIssueHere) {
             const hasActiveTaxOrReceipt = s.docs.some(x =>
               (x.kind === "issued" && (x.item.docType === "TX" || x.item.docType === "RC") && x.item.status !== "Cancelled") ||
               (x.kind === "log" && ["ใบกำกับภาษี", "ใบเสร็จรับเงิน"].includes(String(x.item.docType || "")))
             );
-            if (!hasActiveTaxOrReceipt) {
+            if (!hasActiveTaxOrReceipt || isInstallment) {
               if (s.issueType) {
-                const whtDef = (pipe.wf.template === "service_wht") ? 3 : 0;
+                const whtDef = tplSpec.defaultWht || 0;
                 btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:${whtDef}})">+ ออก${esc(ISS_LABELS[s.issueType] || s.issueType)}</button>`);
               }
               if (s.issueAlt) {
                 btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="openIssueDocModal({docType:'${s.issueAlt}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}'})">+ ออก${esc(ISS_LABELS[s.issueAlt] || s.issueAlt)}</button>`);
               }
             }
-          } else if (s.issueType) {
+          } else if (s.issueType && canIssueHere) {
             const hasActiveStepDoc = s.docs.some(x => x.kind !== "issued" || x.item.status !== "Cancelled");
-            if (!hasActiveStepDoc) {
+            if (!hasActiveStepDoc || (isInstallment && s.key === "iv")) {
               btns.push(`<button type="button" class="btn btn-primary btn-sm" onclick="openIssueDocModal({docType:'${s.issueType}',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}',whtRate:0})">+ ออก${esc(ISS_LABELS[s.issueType] || s.issueType)}</button>`);
             }
           }
           if (s.uploadNote) {
-            btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="openUploadModal({company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',flow:'${escJsAttr(s.uploadFlow || "")}',note:'${escJsAttr(s.uploadNote)}'})">${esc(s.uploadLabel || "อัปโหลด / แนบบิล")}</button>`);
+            btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="openUploadModal({company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',flow:'${escJsAttr(isExpenseSide ? "รายจ่าย" : (s.uploadFlow || ""))}',note:'${escJsAttr(s.uploadNote)}'})">${esc(s.uploadLabel || "อัปโหลด / แนบบิล")}</button>`);
           }
           if (s.manualAction) {
-            btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="toggleProjectStepDone('${escJsAttr(p.projectId)}','${s.key}')">${s.manualDone ? "ยกเลิกติ๊กส่งมอบ" : "✓ ติ๊กส่งมอบแล้ว"}</button>`);
+            const doneBtnTxt = isExpenseSide ? (s.manualDone ? "ยกเลิกติ๊กตรวจรับ" : "✓ ติ๊กตรวจรับแล้ว") : (s.manualDone ? "ยกเลิกติ๊กส่งมอบ" : "✓ ติ๊กส่งมอบแล้ว");
+            btns.push(`<button type="button" class="btn btn-outline btn-sm" onclick="toggleProjectStepDone('${escJsAttr(p.projectId)}','${s.key}')">${doneBtnTxt}</button>`);
           }
         }
         if (isTeam) {
@@ -3854,8 +3912,8 @@
           <div class="prj-step-card prj-step-${s.state}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${esc(s.title)}</strong>${stateTag}</div>
-                <div style="font-size:12px;color:var(--ink-muted);">${esc(s.hint)}${s.key === "wht" ? esc(whtNote) : ""}</div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong>${esc(dStep.title)}</strong>${stateTag}</div>
+                <div style="font-size:12px;color:var(--ink-muted);">${esc(dStep.hint)}${s.key === "wht" ? esc(whtNote) : ""}</div>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">${btns.join("")}</div>
             </div>
@@ -3876,11 +3934,15 @@
           </div>`).join("")}
         </div>` : "";
 
-      const tplOpts = Object.keys(PROJECT_TEMPLATES).map(k =>
-        `<option value="${k}" ${pipe.wf.template === k ? "selected" : ""}>${esc(PROJECT_TEMPLATES[k].label)}</option>`
-      ).join("");
+      const tplOpts = buildProjectTemplateOptionsHtml_(pipe.wf.template);
+      const payTermOpts = [
+        ["", "ปกติ (ตามชนิดโปรเจกต์)"],
+        ["cash", "จ่ายสด / โอนทันที"],
+        ["credit", "เครดิต (วางบิลก่อนจ่าย)"],
+        ["installment", "จ่ายเป็นงวด / มัดจำ"]
+      ].map(([v, l]) => `<option value="${v}" ${(pipe.wf.paymentTerm || "") === v ? "selected" : ""}>${esc(l)}</option>`).join("");
 
-      const tplBadge = (PROJECT_TEMPLATES[pipe.wf.template] || PROJECT_TEMPLATES.standard).badge;
+      const tplBadge = tplSpec.badge;
       const canDeleteDetail = isTeam;
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
@@ -3889,15 +3951,16 @@
               <strong class="num" style="color:var(--brand);">${esc(p.projectId)}</strong>
               <span class="co-pill ${companyPillClass(p.company)}">${esc(p.company)}</span>
               <span class="tag tpl-${esc(pipe.wf.template)}">${esc(tplBadge)}</span>
-              <span class="tag tag-ok">${esc(p.status)}</span>
+              ${payTermText ? `<span class="tag tag-slip">${esc(payTermText)}</span>` : ""}
+              <span class="tag tag-ok">${esc(thProjectStatus_(p.status))}</span>
             </div>
             <div class="confirm-title" style="margin-top:4px;">${esc(p.title)}</div>
-            <div style="font-size:12.5px;color:var(--ink-muted);">ลูกค้า: ${esc(p.customer || "-")}${p.note ? " · " + esc(p.note) : ""}</div>
+            <div style="font-size:12.5px;color:var(--ink-muted);">${partyLabel}: ${esc(p.customer || "-")}${p.note ? " · " + esc(p.note) : ""}</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             ${isTeam ? `<button type="button" class="btn btn-outline btn-sm" onclick="openAttachExistingDoc('${escJsAttr(p.projectId)}')">+ ดึงบิลจาก LINE / เอกสารเดิม</button>` : ""}
             ${pipe.logs.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="closeModal('projectDetailModal');jumpToProjectBills('${escJsAttr(p.projectId)}')">ดูบิลทั้งหมด</button>` : ""}
-            ${canDeleteDetail ? `<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteProject('${escJsAttr(p.projectId)}','${escJsAttr(p.title)}')">Delete</button>` : ""}
+            ${canDeleteDetail ? `<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteProject('${escJsAttr(p.projectId)}','${escJsAttr(p.title)}')">ลบ</button>` : ""}
             <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('projectDetailModal')">ปิด</button>
           </div>
         </div>
@@ -3909,7 +3972,10 @@
         </div>
         ${isTeam ? `
           <div class="panel" style="padding:10px;margin-bottom:10px;background:#f8fafc;display:grid;gap:8px;">
-            <div class="field"><label for="prjDetailTpl">รูปแบบขั้นตอนเอกสาร</label><select id="prjDetailTpl" onchange="changeProjectTemplate('${escJsAttr(p.projectId)}', this.value)">${tplOpts}</select></div>
+            <div class="modal-grid-2">
+              <div class="field"><label for="prjDetailTpl">ชนิดโปรเจกต์ / รูปแบบขั้นตอน</label><select id="prjDetailTpl" onchange="changeProjectTemplate('${escJsAttr(p.projectId)}', this.value)">${tplOpts}</select></div>
+              <div class="field"><label for="prjDetailPayTerm">เงื่อนไขการชำระเงิน</label><select id="prjDetailPayTerm" onchange="changeProjectPayTerm('${escJsAttr(p.projectId)}', this.value)">${payTermOpts}</select></div>
+            </div>
             <div class="modal-grid-3">
               <div class="field"><label for="prjDetailAppoint">วันนัดหมาย</label><input id="prjDetailAppoint" type="date" value="${esc(pipe.wf.appointDate || "")}"></div>
               <div class="field"><label for="prjDetailWorkStart">เริ่มทำงาน</label><input id="prjDetailWorkStart" type="date" value="${esc(pipe.wf.workStart || "")}"></div>
@@ -3955,9 +4021,26 @@
     function changeProjectTemplate(projectId, tpl) {
       const p = (STATE.projects || []).find(x => x.projectId === projectId);
       if (!p) return;
-      const spec = PROJECT_TEMPLATES[tpl] || PROJECT_TEMPLATES.standard;
+      const spec = getProjectTplSpec_(tpl);
       const wf = p.workflow || {};
-      saveProjectWorkflow(projectId, { ...wf, template: tpl, skipped: [...spec.skipped], manualDone: wf.manualDone || [] });
+      const payTerm = wf.paymentTerm || "";
+      let nextSkipped = [...spec.skipped];
+      if (payTerm === "credit" || payTerm === "installment") nextSkipped = nextSkipped.filter(s => s !== "iv");
+      saveProjectWorkflow(projectId, { ...wf, template: tpl, skipped: nextSkipped, manualDone: wf.manualDone || [] });
+    }
+
+    function changeProjectPayTerm(projectId, payTerm) {
+      const p = (STATE.projects || []).find(x => x.projectId === projectId);
+      if (!p) return;
+      const wf = p.workflow || { template: "standard", skipped: [], manualDone: [] };
+      let nextSkipped = Array.isArray(wf.skipped) ? [...wf.skipped] : [];
+      if (payTerm === "credit" || payTerm === "installment") {
+        nextSkipped = nextSkipped.filter(s => s !== "iv");
+      } else if (payTerm === "cash") {
+        const spec = getProjectTplSpec_(wf.template);
+        if (spec.skipped.includes("iv") && !nextSkipped.includes("iv")) nextSkipped.push("iv");
+      }
+      saveProjectWorkflow(projectId, { ...wf, paymentTerm: payTerm, skipped: nextSkipped });
     }
 
     function toggleProjectStepSkip(projectId, stepKey) {
@@ -4148,7 +4231,8 @@
       document.getElementById("newPrjTitle").value = "";
       document.getElementById("newPrjCust").value = "";
       document.getElementById("newPrjDate").value = formatYMD(new Date());
-      document.getElementById("newPrjTemplate").value = "standard";
+      document.getElementById("newPrjTemplate").innerHTML = buildProjectTemplateOptionsHtml_("standard");
+      document.getElementById("newPrjPayTerm").value = "";
       document.getElementById("newPrjAppoint").value = "";
       document.getElementById("newPrjWorkStart").value = "";
       document.getElementById("newPrjWorkEnd").value = "";
@@ -4168,6 +4252,7 @@
           customer: document.getElementById("newPrjCust").value,
           startDate: document.getElementById("newPrjDate").value,
           workflowTemplate: document.getElementById("newPrjTemplate").value,
+          paymentTerm: document.getElementById("newPrjPayTerm").value,
           appointDate: document.getElementById("newPrjAppoint").value,
           workStart: document.getElementById("newPrjWorkStart").value,
           workEnd: document.getElementById("newPrjWorkEnd").value,
