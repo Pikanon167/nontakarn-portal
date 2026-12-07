@@ -645,7 +645,18 @@
       overflow-y: auto;
     }
     #projectDetailModal { z-index: 200; }
-    #uploadDocModal, #issueDocModal, #relinkDocModal, #editLogModal, #moveStockModal, #receiveModal, #productModal, #addSerialModal, #projectModal, #counterpartyModal, #globalSearchModal { z-index: 250; }
+    #uploadDocModal, #issueDocModal, #relinkDocModal, #editLogModal, #moveStockModal, #receiveModal, #productModal, #addSerialModal, #projectModal, #counterpartyModal, #globalSearchModal, #salesPlaybookModal { z-index: 250; }
+    .eco-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .eco-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .eco-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #f8fafc; color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; transition: border-color .15s, background .15s; }
+    .eco-link:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+    .pc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .pc-out-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 10px; }
+    .pc-kpi { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #f8fafc; }
+    .pc-kpi-lbl { font-size: 12px; color: var(--ink-muted); }
+    .pc-kpi-val { font-size: 16px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+    .pb-tpl-card { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #f8fafc; display: grid; gap: 8px; }
+    .pb-tpl-text { font-size: 13px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
     #confirmModal { z-index: 300; }
     .confirm-card {
       width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; overscroll-behavior: contain;
@@ -912,6 +923,10 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <span class="hide-xs">ค้นหา</span>
               </button>
+              <button id="btnSalesPlaybook" type="button" class="btn btn-outline btn-sm" onclick="openSalesPlaybook()" title="คู่มือตอบแชท &amp; เทมเพลตขาย (B2C/B2B)" aria-label="คู่มือแชทขาย">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span class="hide-xs">คู่มือแชท</span>
+              </button>
               <button id="eraToggleBtn" class="btn btn-outline btn-sm" onclick="toggleYearEra()" title="สลับแสดงปี ค.ศ. / พ.ศ.">ค.ศ.</button>
               <button id="btnRefresh" class="btn btn-outline btn-sm" onclick="loadData(true)" aria-label="รีเฟรชข้อมูล">
                 <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
@@ -1039,7 +1054,58 @@
         <div id="sub-finance-issue" class="hidden">
           <div class="section-head">
             <h1 class="section-title">ออกเอกสาร (PDF มาตรฐาน)</h1>
-            <button id="btnNewIssueDoc" type="button" class="btn btn-primary btn-sm hidden" onclick="openIssueDocModal()">+ ออกเอกสารใหม่</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="btnTogglePricingCalc" type="button" class="btn btn-outline btn-sm" onclick="togglePricingCalc()">คำนวณราคา &amp; กำไร</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openSalesPlaybook()">เทมเพลตแชทขาย</button>
+              <button id="btnNewIssueDoc" type="button" class="btn btn-primary btn-sm hidden" onclick="openIssueDocModal()">+ ออกเอกสารใหม่</button>
+            </div>
+          </div>
+          <div id="pricingCalcPanel" class="panel hidden" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <strong style="font-size:15px;">เครื่องคิดเลขราคาขาย &amp; กำไรสุทธิ (VAT 7%)</strong>
+                <div style="font-size:12px;color:var(--ink-muted);">เลือกสินค้าจากสต็อกหรือกรอกราคาเอง แล้วส่งเข้าใบเสนอราคา (QT) ได้ทันที</div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="togglePricingCalc()">ซ่อน</button>
+            </div>
+            <div class="pc-grid">
+              <div class="field" style="grid-column:1 / -1;">
+                <label for="pcProduct">เลือกสินค้าจากคลัง (เติมต้นทุน/ราคาขายอัตโนมัติ)</label>
+                <select id="pcProduct" onchange="onPricingProductChange()">
+                  <option value="">— กรอกราคาเอง (ไม่ผูกสินค้า) —</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pcCost">ราคาทุน (บาท)</label>
+                <input id="pcCost" type="number" step="0.01" min="0" value="0" oninput="recalcPricingHub()">
+              </div>
+              <div class="field">
+                <label for="pcSell">ราคาขาย (บาท)</label>
+                <input id="pcSell" type="number" step="0.01" min="0" value="0" oninput="recalcPricingHub()">
+              </div>
+              <div class="field">
+                <label for="pcExtra">ค่าขนส่ง / ต้นทุนเพิ่ม (บาท)</label>
+                <input id="pcExtra" type="number" step="0.01" min="0" value="0" oninput="recalcPricingHub()">
+              </div>
+              <div class="field">
+                <label for="pcVatMode">สถานะ VAT</label>
+                <select id="pcVatMode" onchange="recalcPricingHub()">
+                  <option value="vat7">VAT 7% (จด VAT)</option>
+                  <option value="novat">ไม่จด VAT (0%)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pcPriceMode">รูปแบบราคาที่กรอก</label>
+                <select id="pcPriceMode" onchange="recalcPricingHub()">
+                  <option value="inc">รวม VAT แล้ว (Inc. VAT)</option>
+                  <option value="exc">ก่อน VAT (Ex. VAT)</option>
+                </select>
+              </div>
+            </div>
+            <div id="pcOutput" class="pc-out-grid"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+              <button id="btnApplyPricingQT" type="button" class="btn btn-primary btn-sm" onclick="applyPricingToQT()">นำราคาไปออกใบเสนอราคา (QT)</button>
+            </div>
           </div>
           <div class="filter-shell">
             <div class="filter-row" style="flex-wrap:wrap;">
@@ -1335,6 +1401,15 @@
         </div>
         <div id="counterpartiesList" class="doc-grid desk-grid-2"></div>
       </section>
+      <footer id="ecosystemBar" class="eco-bar" aria-label="ลิงก์ระบบนิเวศนนทกานต์">
+        <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">ทางลัดระบบงาน (Ecosystem)</div>
+        <div class="eco-links">
+          <a class="eco-link" href="https://www.facebook.com/profile.php?id=61596633046937" target="_blank" rel="noopener noreferrer">Facebook Page</a>
+          <a class="eco-link" href="https://business.facebook.com/latest/posts/scheduled_posts?asset_id=1372028539336661" target="_blank" rel="noopener noreferrer">Meta Business Suite</a>
+          <a class="eco-link" href="https://docs.google.com/spreadsheets/d/1oLgjE1f882YK0m5Z0LE2XQpuylo15NPfF6MqDJFGXIE" target="_blank" rel="noopener noreferrer">Google Sheet DB</a>
+          <a class="eco-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Drive Vault</a>
+        </div>
+      </footer>
         </main>
       </div>
     </div>
@@ -1763,6 +1838,25 @@
         <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('issueDocModal')">ยกเลิก</button>
         <button type="button" id="btnSaveIssueDoc" class="btn btn-primary btn-sm" onclick="submitIssueDoc()">สร้าง PDF &amp; บันทึก</button>
       </div>
+    </div>
+  </div>
+
+  <!-- SALES PLAYBOOK MODAL -->
+  <div id="salesPlaybookModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pbModalTitle" onclick="if(event.target===this)closeModal('salesPlaybookModal')">
+    <div class="confirm-card" style="max-width:620px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div id="pbModalTitle" class="confirm-title" style="margin-bottom:0;">คู่มือตอบแชทขาย Facebook (1-Click Copy)</div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('salesPlaybookModal')">ปิด</button>
+      </div>
+      <div class="tax-guide-box" style="margin-bottom:10px;">
+        <div><strong>SLA &amp; กฎเหล็กช่องทางแชท:</strong> ตอบทักแรกภายใน <strong>5–30 นาที</strong> · ติดต่อผ่านแชทเพจบริษัทเท่านั้น (<strong>ห้ามให้เบอร์ส่วนตัวและชื่อบุคคล</strong>)</div>
+        <div><strong>มาตรา 86/4 (ใบกำกับภาษีเต็มรูป):</strong> ต้องระบุชื่อ-ที่อยู่-เลขผู้เสียภาษี 13 หลัก + สาขา ของทั้งผู้ขายและผู้ซื้อ (นิติบุคคล) · พิมพ์ <strong>ต้นฉบับ</strong> ส่งพร้อมสินค้า/ไปรษณีย์ (ห้ามพิมพ์ต้นฉบับซ้ำ)</div>
+      </div>
+      <div class="sub-tabs" role="tablist" aria-label="ประเภทลูกค้า" style="margin-bottom:10px;">
+        <button type="button" class="sub-tab-btn active" data-pb-tab="b2c" onclick="switchPlaybookTab('b2c')">บุคคล (B2C)</button>
+        <button type="button" class="sub-tab-btn" data-pb-tab="b2b" onclick="switchPlaybookTab('b2b')">บริษัท (B2B)</button>
+      </div>
+      <div id="pbTemplatesList" style="display:grid;gap:10px;"></div>
     </div>
   </div>
 
@@ -2689,7 +2783,7 @@
         return;
       }
       if (e.key !== "Escape") return;
-      const order = ["globalSearchModal", "confirmModal", "relinkDocModal", "editLogModal", "uploadDocModal", "issueDocModal", "addSerialModal", "moveStockModal", "editLotModal", "movementsModal", "receiveModal", "productModal", "projectModal", "counterpartyModal", "moreSheetModal", "projectDetailModal"];
+      const order = ["globalSearchModal", "confirmModal", "relinkDocModal", "editLogModal", "uploadDocModal", "issueDocModal", "salesPlaybookModal", "addSerialModal", "moveStockModal", "editLotModal", "movementsModal", "receiveModal", "productModal", "projectModal", "counterpartyModal", "moreSheetModal", "projectDetailModal"];
       for (const id of order) {
         const el = document.getElementById(id);
         if (!el || el.classList.contains("hidden")) continue;
@@ -5658,6 +5752,230 @@
       `).join("");
       const first = box.querySelector(".gs-item");
       if (first) first.classList.add("active");
+    }
+
+    function calcPricingMetrics(opts) {
+      const o = opts || {};
+      const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+      const costIn = Math.max(0, Number(o.cost) || 0);
+      const sellIn = Math.max(0, Number(o.sell) || 0);
+      const extraCost = Math.max(0, Number(o.extraCost) || 0);
+      const isVat = o.vatMode !== "novat";
+      const isInc = o.priceMode !== "exc";
+
+      let sellEx = 0, outputVat = 0, sellInc = 0;
+      let costEx = 0, inputVat = 0, costInc = 0;
+      if (!isVat) {
+        sellEx = r2(sellIn);
+        sellInc = sellEx;
+        costEx = r2(costIn);
+        costInc = costEx;
+      } else if (isInc) {
+        sellInc = r2(sellIn);
+        sellEx = r2(sellInc / 1.07);
+        outputVat = r2(sellInc - sellEx);
+        costInc = r2(costIn);
+        costEx = r2(costInc / 1.07);
+        inputVat = r2(costInc - costEx);
+      } else {
+        sellEx = r2(sellIn);
+        outputVat = r2(sellEx * 0.07);
+        sellInc = r2(sellEx + outputVat);
+        costEx = r2(costIn);
+        inputVat = r2(costEx * 0.07);
+        costInc = r2(costEx + inputVat);
+      }
+      const netVat = r2(outputVat - inputVat);
+      const totalCostEx = r2(costEx + extraCost);
+      const netProfit = r2(sellEx - totalCostEx);
+      const marginPct = sellEx > 0 ? r2((netProfit / sellEx) * 100) : 0;
+      return { sellEx, outputVat, sellInc, costEx, inputVat, costInc, netVat, extraCost: r2(extraCost), totalCostEx, netProfit, marginPct, isVat };
+    }
+
+    function populatePricingProducts() {
+      const sel = document.getElementById("pcProduct");
+      if (!sel) return;
+      const prev = sel.value;
+      const prods = (STATE && STATE.inventory && STATE.inventory.products) || [];
+      sel.innerHTML = `<option value="">— กรอกราคาเอง (ไม่ผูกสินค้า) —</option>` +
+        prods.map(p => `<option value="${esc(p.company + "::" + p.productNumber)}">${esc(p.productNumber)} — ${esc(p.name)} (${esc(p.company)})</option>`).join("");
+      if (prev) sel.value = prev;
+    }
+
+    function togglePricingCalc() {
+      const panel = document.getElementById("pricingCalcPanel");
+      if (!panel) return;
+      const opening = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden");
+      if (opening) {
+        populatePricingProducts();
+        recalcPricingHub();
+      }
+    }
+
+    function onPricingProductChange() {
+      const val = document.getElementById("pcProduct").value;
+      if (!val) return recalcPricingHub();
+      const [co, sku] = val.split("::");
+      const p = ((STATE && STATE.inventory && STATE.inventory.products) || []).find(x => x.company === co && x.productNumber === sku);
+      if (p) {
+        document.getElementById("pcCost").value = String(Number(p.defaultCost) || 0);
+        document.getElementById("pcSell").value = String(Number(p.defaultPrice) || 0);
+      }
+      recalcPricingHub();
+    }
+
+    function recalcPricingHub() {
+      const outEl = document.getElementById("pcOutput");
+      if (!outEl) return;
+      const m = calcPricingMetrics({
+        cost: document.getElementById("pcCost").value,
+        sell: document.getElementById("pcSell").value,
+        extraCost: document.getElementById("pcExtra").value,
+        vatMode: document.getElementById("pcVatMode").value,
+        priceMode: document.getElementById("pcPriceMode").value
+      });
+      const profitColor = m.netProfit >= 0 ? "color:#0f766e;" : "color:#b91c1c;";
+      outEl.innerHTML = `
+        <div class="pc-kpi"><div class="pc-kpi-lbl">ราคาขายไม่รวม VAT</div><div class="pc-kpi-val num">${fmtNum(m.sellEx)} ฿</div></div>
+        <div class="pc-kpi"><div class="pc-kpi-lbl">VAT ขาย (Output)</div><div class="pc-kpi-val num">${fmtNum(m.outputVat)} ฿</div></div>
+        <div class="pc-kpi"><div class="pc-kpi-lbl">VAT ซื้อ (Input)</div><div class="pc-kpi-val num">${fmtNum(m.inputVat)} ฿</div></div>
+        <div class="pc-kpi"><div class="pc-kpi-lbl">VAT นำส่งสุทธิ</div><div class="pc-kpi-val num">${fmtNum(m.netVat)} ฿</div></div>
+        <div class="pc-kpi"><div class="pc-kpi-lbl">กำไรสุทธิ</div><div class="pc-kpi-val num" style="${profitColor}">${fmtNum(m.netProfit)} ฿ (${m.marginPct.toFixed(2)}%)</div></div>
+      `;
+      return m;
+    }
+
+    function applyPricingToQT() {
+      const m = recalcPricingHub() || calcPricingMetrics({});
+      const val = document.getElementById("pcProduct").value;
+      let prod = null;
+      if (val) {
+        const [co, sku] = val.split("::");
+        prod = ((STATE && STATE.inventory && STATE.inventory.products) || []).find(x => x.company === co && x.productNumber === sku) || null;
+      }
+      openIssueDocModal({ docType: "QT", company: prod ? prod.company : undefined, whtRate: 0 });
+      ISSUE_ITEMS = [{
+        itemType: prod ? "Product" : "Service",
+        productNumber: prod ? prod.productNumber : "",
+        description: prod ? prod.name : "สินค้า / บริการ",
+        qty: 1,
+        unit: prod ? (prod.unit || "ชิ้น") : "งาน",
+        unitPrice: m.sellEx
+      }];
+      document.getElementById("idVat").value = m.isVat ? "7" : "0";
+      renderIssueItems();
+      recalcIssueTotals();
+      toast("นำราคาขายเข้าใบเสนอราคา (QT) แล้ว");
+    }
+
+    const SALES_PLAYBOOK_DATA = {
+      b2c: [
+        {
+          id: "b2c_greet",
+          title: "1. รับทักเร็ว (ภายใน 5–30 นาที)",
+          text: "สวัสดีค่ะ/ครับ จาก บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ยินดีให้บริการค่ะ\nไม่ทราบว่าสนใจสอบถามสินค้าหรือบริการรายการใด สามารถแจ้งรายละเอียดผ่านแชทนี้ได้เลยนะคะ ทีมงานพร้อมดูแลข้อมูลและราคาให้ทันทีค่ะ"
+        },
+        {
+          id: "b2c_tax_info",
+          title: "2. ขอข้อมูลออกใบเสนอราคา / ใบกำกับภาษี (บุคคล)",
+          text: "หากต้องการให้บริษัทออกใบเสนอราคา หรือใบกำกับภาษี/ใบเสร็จรับเงิน รบกวนแจ้งข้อมูลดังนี้ในแชทได้เลยค่ะ:\n1. ชื่อ-นามสกุล (ผู้ซื้อ)\n2. เลขประจำตัวประชาชน 13 หลัก (กรณีขอใบกำกับภาษีเต็มรูป)\n3. ที่อยู่สำหรับจัดส่งเอกสารและสินค้า\n(ติดต่อผ่านแชทเพจบริษัทเท่านั้นนะคะ)"
+        },
+        {
+          id: "b2c_send_qt",
+          title: "3. ส่งใบเสนอราคา (QT)",
+          text: "บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ขออนุญาตส่งไฟล์ใบเสนอราคา (QT) ตามรายละเอียดที่สอบถามในแชทนี้ค่ะ\nหากยืนยันสั่งซื้อ สามารถแจ้งยืนยันในแชทนี้ได้เลยนะคะ ขอบคุณค่ะ"
+        },
+        {
+          id: "b2c_slip",
+          title: "4. ขอสลิปโอนเงิน & ยืนยันยอด",
+          text: "ยอดชำระสุทธิเรียบร้อยแล้ว สามารถโอนเข้าบัญชีบริษัทและส่งสลิปหลักฐานการโอนกลับมาทางแชทนี้ได้เลยค่ะ\nเมื่อตรวจสอบยอดเรียบร้อย ทีมงานจะดำเนินการจัดเตรียมสินค้าและออกเอกสารให้ทันทีค่ะ"
+        },
+        {
+          id: "b2c_ship",
+          title: "5. แจ้งส่งของ + ต้นฉบับใบกำกับภาษี",
+          text: "แจ้งการจัดส่งสินค้าจาก บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ค่ะ\nทางบริษัทได้จัดส่งสินค้าพร้อมเอกสาร \"ต้นฉบับใบกำกับภาษี/ใบเสร็จรับเงิน\" แนบไปให้เรียบร้อยแล้วนะคะ สามารถตรวจสอบหมายเลขพัสดุได้ในแชทนี้เลยค่ะ ขอบคุณที่ไว้วางใจค่ะ"
+        }
+      ],
+      b2b: [
+        {
+          id: "b2b_greet",
+          title: "1. รับทักเร็ว (องค์กร / บริษัท 5–30 นาที)",
+          text: "สวัสดีค่ะ/ครับ บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ยินดีให้บริการสำหรับลูกค้าองค์กรและหน่วยงานค่ะ\nสามารถแจ้งรายการสินค้า จำนวน หรือขอบเขตงานที่ต้องการผ่านแชทนี้ได้เลยนะคะ เพื่อจัดทำใบเสนอราคาอย่างเป็นทางการให้ค่ะ"
+        },
+        {
+          id: "b2b_tax_info",
+          title: "2. ขอข้อมูลออกใบกำกับภาษี / ใบเสนอราคา (นิติบุคคล)",
+          text: "รบกวนขอข้อมูลสำหรับออกใบเสนอราคา (QT) และใบกำกับภาษีเต็มรูป (มาตรา 86/4) ทางแชทนี้ค่ะ:\n1. ชื่อบริษัท / หน่วยงาน\n2. เลขประจำตัวผู้เสียภาษี 13 หลัก และระบุสาขา (สำนักงานใหญ่ / สาขาที่...)\n3. ที่อยู่ตามภ.พ.20 และที่อยู่จัดส่งเอกสาร\n4. แจ้งเงื่อนไขหัก ณ ที่จ่าย (ถ้ามีงานบริการ/ติดตั้ง)"
+        },
+        {
+          id: "b2b_send_qt",
+          title: "3. ส่งใบเสนอราคา (QT) สำหรับจัดซื้อ",
+          text: "ขออนุญาตนำส่งใบเสนอราคา (QT) จาก บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ตามไฟล์แนบในแชทนี้ค่ะ\nหากทางฝ่ายจัดซื้ออนุมัติแล้ว สามารถส่งใบสั่งซื้อ (PO) กลับมาทางแชทนี้เพื่อดำเนินการต่อได้ทันทีค่ะ"
+        },
+        {
+          id: "b2b_slip",
+          title: "4. ขอสลิปโอนเงิน & ยืนยันยอด (B2B)",
+          text: "รบกวนส่งหลักฐานการโอนเงิน (สลิป/Pay-in) พร้อมเอกสารรับรองการหัก ณ ที่จ่าย (50 ทวิ หากมี) กลับมาทางแชทนี้ได้เลยค่ะ\nทีมงานจะตรวจสอบและดำเนินการจัดส่งสินค้าพร้อมเอกสารตัวจริงให้ตามกำหนดค่ะ"
+        },
+        {
+          id: "b2b_ship",
+          title: "5. แจ้งส่งของ + ต้นฉบับใบกำกับภาษี (B2B)",
+          text: "แจ้งการจัดส่งสินค้าและเอกสารบัญชีจาก บริษัท นนทกานต์ เฮลท์แคร์ จำกัด ค่ะ\nทางบริษัทได้จัดส่งสินค้าพร้อม \"ต้นฉบับใบกำกับภาษี/ใบเสร็จรับเงิน\" (ลงนามเรียบร้อย) แนบไปพร้อมสินค้า/ส่งไปรษณีย์ให้เรียบร้อยแล้วค่ะ หากต้องการสำเนา PDF เพิ่มเติมสามารถแจ้งในแชทนี้ได้ตลอดค่ะ"
+        }
+      ]
+    };
+
+    let PLAYBOOK_TAB = "b2c";
+
+    function openSalesPlaybook() {
+      renderSalesPlaybook();
+      document.getElementById("salesPlaybookModal").classList.remove("hidden");
+    }
+
+    function switchPlaybookTab(tab) {
+      PLAYBOOK_TAB = tab === "b2b" ? "b2b" : "b2c";
+      document.querySelectorAll("[data-pb-tab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-pb-tab") === PLAYBOOK_TAB);
+      });
+      renderSalesPlaybook();
+    }
+
+    function renderSalesPlaybook() {
+      const box = document.getElementById("pbTemplatesList");
+      if (!box) return;
+      const list = SALES_PLAYBOOK_DATA[PLAYBOOK_TAB] || [];
+      box.innerHTML = list.map(t => `
+        <div class="pb-tpl-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">${esc(t.title)}</strong>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyPlaybookTpl('${escJsAttr(t.id)}')">คัดลอก</button>
+          </div>
+          <div class="pb-tpl-text">${esc(t.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    function copyPlaybookTpl(tplId) {
+      const all = [...SALES_PLAYBOOK_DATA.b2c, ...SALES_PLAYBOOK_DATA.b2b];
+      const item = all.find(x => x.id === tplId);
+      if (!item) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(item.text).then(() => toast("คัดลอกข้อความแล้ว")).catch(() => fallbackCopy_(item.text));
+      } else {
+        fallbackCopy_(item.text);
+      }
+    }
+
+    function fallbackCopy_(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("คัดลอกข้อความแล้ว"); } catch (_e) { toast("ไม่สามารถคัดลอกอัตโนมัติได้"); }
+      document.body.removeChild(ta);
     }
 
     loadData();
