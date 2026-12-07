@@ -1000,6 +1000,7 @@
               <span id="expFilterBadge" class="filter-badge hidden">0</span>
             </button>
             <button type="button" id="btnExportExpCsv" class="btn btn-outline btn-sm" onclick="exportFinanceCsv()">ส่งออก CSV</button>
+            <button type="button" id="btnExportTaxPack" class="btn btn-outline btn-sm" onclick="exportAccountingPackCsv()">ชุดส่งบัญชี (ภ.พ.30 / 50ทวิ)</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="openUploadModal()">+ อัปโหลด</button>
           </div>
           <div id="expDrawer" class="filter-drawer hidden">
@@ -1027,7 +1028,6 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn btn-outline btn-sm" onclick="showAllExpenseMonths()">ดูทุกเดือน</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="exportAccountingPackCsv()">ชุดส่งบัญชี (VAT/50ทวิ)</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="resetExpenseFilters()">รีเซ็ต</button>
             </div>
           </div>
@@ -1270,6 +1270,7 @@
               <select id="prjCompany" style="width:auto;min-width:145px;" onchange="renderProjects()"></select>
               <select id="prjStatus" style="width:auto;min-width:125px;" onchange="renderProjects()">
                 <option value="">ทุกสถานะ</option>
+                <option value="Lead">รอเสนอราคา (Lead)</option>
                 <option value="Active" selected>กำลังดำเนินการ</option>
                 <option value="Completed">เสร็จสิ้น</option>
                 <option value="Cancelled">ยกเลิก</option>
@@ -1557,7 +1558,10 @@
     <div class="confirm-card" style="max-width:420px;">
       <div class="confirm-title">สร้างโปรเจกต์ใหม่</div>
       <div style="display:grid;gap:10px;margin:12px 0 18px;">
-        <div class="field"><label for="newPrjCo">บริษัท</label><select id="newPrjCo"></select></div>
+        <div class="modal-grid-2">
+          <div class="field"><label for="newPrjCo">บริษัท</label><select id="newPrjCo"></select></div>
+          <div class="field"><label for="newPrjStatus">สถานะเริ่มต้น</label><select id="newPrjStatus"><option value="Active">กำลังดำเนินการ (Active)</option><option value="Lead">รอเสนอราคา (Lead)</option></select></div>
+        </div>
         <div class="field"><label for="newPrjTitle">ชื่อโปรเจกต์ / งาน</label><input id="newPrjTitle" type="text" placeholder="เช่น ติดตั้งเครื่องวัด รพ.สงขลา"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div class="field"><label for="newPrjCust">ลูกค้า</label><input id="newPrjCust" type="text" placeholder="ชื่อลูกค้า / รพ."></div>
@@ -1857,6 +1861,10 @@
         <button type="button" class="sub-tab-btn" data-pb-tab="b2b" onclick="switchPlaybookTab('b2b')">บริษัท (B2B)</button>
       </div>
       <div id="pbTemplatesList" style="display:grid;gap:10px;"></div>
+      <div class="confirm-actions" style="margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('salesPlaybookModal')">ปิด</button>
+        <button type="button" id="btnPlaybookToLead" class="btn btn-primary btn-sm" onclick="closeModal('salesPlaybookModal');openProjectModal({status:'Lead'})">+ บันทึกเป็น Lead</button>
+      </div>
     </div>
   </div>
 
@@ -2105,6 +2113,7 @@
       return "รอตรวจสอบ";
     }
     function thProjectStatus_(st) {
+      if (st === "Lead") return "รอเสนอราคา (Lead)";
       if (st === "Active") return "กำลังดำเนินการ";
       if (st === "Completed") return "เสร็จสิ้น";
       if (st === "Cancelled") return "ยกเลิก";
@@ -2947,14 +2956,28 @@
     }
 
     function exportAccountingPackCsv() {
-      if (!LAST_FILTERED_EXP.length) return toast("ไม่มีรายการสำหรับส่งออกชุดส่งบัญชี");
+      const m = document.getElementById("expMonth").value || "";
+      const co = document.getElementById("expCompany").value || "";
+      const txDocs = (STATE.issuedDocs || []).filter(d => {
+        if (d.status === "Cancelled" || d.docType !== "TX") return false;
+        if (co && d.company !== co) return false;
+        if (m && String(d.docDate || "").slice(0, 7) !== m) return false;
+        return true;
+      });
+      const issWhtDocs = (STATE.issuedDocs || []).filter(d => {
+        if (d.status === "Cancelled" || !(Number(d.whtAmount) > 0)) return false;
+        if (co && d.company !== co) return false;
+        if (m && String(d.docDate || "").slice(0, 7) !== m) return false;
+        return true;
+      });
+      if (!LAST_FILTERED_EXP.length && !txDocs.length && !issWhtDocs.length) return toast("ไม่มีรายการสำหรับส่งออกชุดส่งบัญชี");
       const safeCsv = v => {
         let s = String(v == null ? "" : v).replace(/\r?\n/g, " ");
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
         return `"${s.replace(/"/g, '""')}"`;
       };
       const row = arr => arr.map(safeCsv).join(",");
-      let sumIn = 0, sumOut = 0;
+      let sumIn = 0, sumOut = 0, sumOutVat = 0, sumWht = 0;
       const vatList = [], whtList = [];
       LAST_FILTERED_EXP.forEach(l => {
         const a = parseAmt(l.amt);
@@ -2963,20 +2986,27 @@
           else if (l.flow === "รายจ่าย") sumOut += a;
         }
         if (String(l.docType || "").includes("ใบกำกับภาษี")) vatList.push(l);
-        if (String(l.docType || "").includes("50 ทวิ")) whtList.push(l);
+        if (String(l.docType || "").includes("50 ทวิ")) { whtList.push(l); sumWht += a; }
       });
-      const m = document.getElementById("expMonth").value || "all";
-      const co = document.getElementById("expCompany").value || "AllCompanies";
+      txDocs.forEach(d => { sumOutVat += Number(d.vatAmount) || 0; });
+      issWhtDocs.forEach(d => { sumWht += Number(d.whtAmount) || 0; });
+      const mLabel = m || "all";
+      const coLabel = co || "AllCompanies";
       const lines = [
-        row(["ชุดส่งบัญชีประจำงวด", co, formatThaiMonthLabel(m), `ทั้งหมด ${LAST_FILTERED_EXP.length} รายการ`]),
-        row(["รายรับรวม (นับยอด)", sumIn.toFixed(2), "รายจ่ายรวม (นับยอด)", sumOut.toFixed(2), "สุทธิ", (sumIn - sumOut).toFixed(2)]),
+        row(["ชุดส่งบัญชีประจำงวด (ภ.พ.30 / ภ.ง.ด.3,53)", coLabel, formatThaiMonthLabel(mLabel), `บิล ${LAST_FILTERED_EXP.length} · ภาษีขาย ${txDocs.length}`]),
+        row(["รายรับรวม (นับยอด)", sumIn.toFixed(2), "รายจ่ายรวม (นับยอด)", sumOut.toFixed(2), "ภาษีขายรวม (ภ.พ.30)", sumOutVat.toFixed(2), "หัก ณ ที่จ่ายรวม (50ทวิ/WHT)", sumWht.toFixed(2)]),
         "",
-        row(["[1] รายการใบกำกับภาษี (VAT)", `${vatList.length} รายการ`]),
+        row(["[0] ภาษีขาย (Output VAT — ภ.พ.30) จากเอกสารที่ออก (TX)", `${txDocs.length} รายการ`]),
+        row(["วันที่", "เลขที่เอกสาร", "บริษัท", "ลูกค้า", "เลขผู้เสียภาษี", "มูลค่าก่อน VAT", "VAT 7%", "ยอดรวม", "สถานะ", "Drive"]),
+        ...txDocs.map(d => row([d.docDate || "", d.docId, d.company, d.customerName || "", d.customerTaxId || "", (Number(d.afterDiscount) || 0).toFixed(2), (Number(d.vatAmount) || 0).toFixed(2), (Number(d.grandTotal) || 0).toFixed(2), d.status, d.pdfUrl || ""])),
+        "",
+        row(["[1] รายการใบกำกับภาษีรับ-จ่ายในระบบ (VAT)", `${vatList.length} รายการ`]),
         row(["วันที่", "รหัส", "บริษัท", "ประเภทเงิน", "คู่ค้า", "ยอดเงิน", "สรุปรายการ", "Drive"]),
         ...vatList.map(l => row([l.docDate || String(l.date || "").slice(0, 10), l.receiptId, l.company, l.flow, l.vendor, l.amt, l.sum, l.url])),
         "",
-        row(["[2] หนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)", `${whtList.length} รายการ`]),
-        row(["วันที่", "รหัส", "บริษัท", "ประเภทเงิน", "คู่ค้า", "ยอดเงิน", "สรุปรายการ", "Drive"]),
+        row(["[2] หัก ณ ที่จ่าย (ภ.ง.ด.3/53 — 50 ทวิ + เอกสารที่ออก)", `${whtList.length + issWhtDocs.length} รายการ`]),
+        row(["วันที่", "รหัส", "บริษัท", "แหล่งที่มา", "คู่ค้า", "ยอด WHT / เงิน", "สรุปรายการ", "Drive"]),
+        ...issWhtDocs.map(d => row([d.docDate || "", d.docId, d.company, `เอกสารออก (${d.docType} ${d.whtRate || 0}%)`, d.customerName || "", (Number(d.whtAmount) || 0).toFixed(2), `สุทธิ ${Number(d.netPayable || 0).toFixed(2)}`, d.pdfUrl || ""])),
         ...whtList.map(l => row([l.docDate || String(l.date || "").slice(0, 10), l.receiptId, l.company, l.flow, l.vendor, l.amt, l.sum, l.url])),
         "",
         row(["[3] รายการการเงินทั้งหมด", `${LAST_FILTERED_EXP.length} รายการ`]),
@@ -2991,12 +3021,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `AccountingPack_${co.replace(/\s+/g, "_")}_${m}.csv`;
+      a.download = `AccountingPack_${coLabel.replace(/\s+/g, "_")}_${mLabel}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast(`สร้างชุดส่งบัญชีแล้ว (VAT ${vatList.length}, 50ทวิ ${whtList.length}, รวม ${LAST_FILTERED_EXP.length})`);
+      toast(`สร้างชุดส่งบัญชีแล้ว (ภ.พ.30 ${txDocs.length}, 50ทวิ ${whtList.length + issWhtDocs.length}, บิล ${LAST_FILTERED_EXP.length})`);
     }
 
     function openUploadModal(preset) {
@@ -3825,9 +3855,9 @@
         const profitCls = p.netProfit >= 0 ? "amt-in" : "amt-out";
         const statusSel = isTeam ? `
           <select style="width:auto;" onchange="changeProjectStatus('${escJsAttr(p.projectId)}', this.value)">
-            ${["Active", "Completed", "Cancelled"].map(s => `<option value="${s}" ${p.status === s ? "selected" : ""}>${esc(thProjectStatus_(s))}</option>`).join("")}
+            ${["Lead", "Active", "Completed", "Cancelled"].map(s => `<option value="${s}" ${p.status === s ? "selected" : ""}>${esc(thProjectStatus_(s))}</option>`).join("")}
           </select>` : `<span class="tag tag-teal">${esc(thProjectStatus_(p.status))}</span>`;
-        const prjStripe = p.status === "Active" ? `prj-card-${pipe.wf.template}` : (p.status === "Completed" ? "m-item-teal" : "m-item-slate");
+        const prjStripe = p.status === "Active" ? `prj-card-${pipe.wf.template}` : (p.status === "Lead" ? "m-item-amber" : (p.status === "Completed" ? "m-item-teal" : "m-item-slate"));
         const miniRail = pipe.steps.map((s, idx) => {
           const icon = s.state === "done" ? "✓" : (s.state === "next" ? "→" : (s.state === "skip" ? "–" : ""));
           const line = idx < pipe.steps.length - 1 ? `<span class="prj-mini-line ${s.state === "done" ? "done" : ""}"></span>` : "";
@@ -3876,6 +3906,7 @@
               <span>บิลที่ผูก: <strong>${pipe.logs.length}</strong></span>
               <span>Serial ส่งมอบ: <strong>${pipe.serials.length}</strong></span>
               <button type="button" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="openProjectDetail('${escJsAttr(p.projectId)}')">เปิดดูขั้นตอน & เอกสาร →</button>
+              ${isTeam && (p.status === "Lead" || p.status === "Active") && !pipe.issued.some(d => d.docType === "QT" && d.status !== "Cancelled") ? `<button type="button" class="btn btn-outline btn-sm" onclick="openIssueDocModal({docType:'QT',company:'${escJsAttr(p.company)}',projectId:'${escJsAttr(p.projectId)}',customer:'${escJsAttr(p.customer)}'})">ออก QT</button>` : ""}
               ${pipe.logs.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="jumpToProjectBills('${escJsAttr(p.projectId)}')">ดูบิลทั้งหมด</button>` : ""}
               ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteProject('${escJsAttr(p.projectId)}','${escJsAttr(p.title)}')">ลบ</button>` : ""}
             </div>
@@ -4319,11 +4350,13 @@
       });
     }
 
-    function openProjectModal() {
+    function openProjectModal(preset) {
+      const p = preset || {};
       const list = (STATE.companies && STATE.companies.length) ? STATE.companies : [{ id: "Nontakarn" }, { id: "TIM Connection" }];
       document.getElementById("newPrjCo").innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.id)}</option>`).join("");
-      document.getElementById("newPrjTitle").value = "";
-      document.getElementById("newPrjCust").value = "";
+      document.getElementById("newPrjStatus").value = p.status === "Lead" ? "Lead" : "Active";
+      document.getElementById("newPrjTitle").value = p.title || "";
+      document.getElementById("newPrjCust").value = p.customer || "";
       document.getElementById("newPrjDate").value = formatYMD(new Date());
       document.getElementById("newPrjTemplate").innerHTML = buildProjectTemplateOptionsHtml_("standard");
       document.getElementById("newPrjPayTerm").value = "";
@@ -4342,6 +4375,7 @@
       setBtnBusy_(btn, true, "กำลังสร้าง...");
       callApi("addProject", "apiAddProject", [SESSION_TOKEN, {
           company: document.getElementById("newPrjCo").value,
+          status: document.getElementById("newPrjStatus").value || "Active",
           title,
           customer: document.getElementById("newPrjCust").value,
           startDate: document.getElementById("newPrjDate").value,
@@ -4460,11 +4494,29 @@
       const rentedSer = coSer.filter(s => s.status === "Rented").length;
       const soldSer = coSer.filter(s => s.status === "Sold").length;
       const stockVal = coLots.reduce((acc, l) => acc + (Math.max(0, Number(l.qtyRemaining) || 0) * (Number(l.unitCost) || 0)), 0);
+      const todayIso = formatYMD(new Date());
+      const plus60Iso = formatYMD(new Date(Date.now() + 60 * 86400000));
+      const lotById = {};
+      coLots.forEach(l => { lotById[l.lotId] = l; });
+      const getSoldExp = (s, l) => {
+        if (s.status !== "Sold" && s.status !== "Warranty") return null;
+        const wEnd = /^\d{4}-\d{2}-\d{2}$/.test(s.warrantyEnd || "") ? s.warrantyEnd : "";
+        const lExp = l && /^\d{4}-\d{2}-\d{2}$/.test(l.expiryDate || "") ? l.expiryDate : "";
+        if (!wEnd && !lExp) return null;
+        const dueDate = (wEnd && lExp) ? (wEnd <= lExp ? wEnd : lExp) : (wEnd || lExp);
+        if (dueDate > plus60Iso) return null;
+        const wHit = Boolean(wEnd && wEnd <= plus60Iso);
+        const lHit = Boolean(lExp && lExp <= plus60Iso);
+        const isExpired = dueDate < todayIso;
+        const reason = (wHit && lHit) ? "หมดประกัน & Pads" : (wHit ? "ประกัน" : "Pads/แบต");
+        return { dueDate, isExpired, label: `${isExpired ? "หมดอายุ" : "ใกล้หมด"} ${reason}` };
+      };
+      const soldExpCount = coSer.filter(s => Boolean(getSoldExp(s, lotById[s.lotId]))).length;
       const kpiEl = document.getElementById("invKpiStrip");
       if (kpiEl) {
         kpiEl.innerHTML = `
           <div class="panel" style="padding:10px 12px;"><div style="font-size:11.5px;color:var(--ink-muted);">รุ่นสินค้า / สต็อกคงเหลือ</div><div class="num" style="font-size:16px;font-weight:800;margin-top:2px;">${coProds.length} รุ่น · ${totalUnits} ชิ้น</div></div>
-          <div class="panel" style="padding:10px 12px;"><div style="font-size:11.5px;color:var(--ink-muted);">สถานะเครื่อง (Serial)</div><div class="num" style="font-size:13.5px;font-weight:700;margin-top:4px;">🟢 ในคลัง ${inStockSer} · 🟣 เช่า ${rentedSer} · 📦 ขาย ${soldSer}</div></div>
+          <div class="panel" style="padding:10px 12px;"><div style="font-size:11.5px;color:var(--ink-muted);">สถานะเครื่อง (Serial)</div><div class="num" style="font-size:13.5px;font-weight:700;margin-top:4px;">🟢 ในคลัง ${inStockSer} · 🟣 เช่า ${rentedSer} · 📦 ขาย ${soldSer}${soldExpCount ? ` · <span style="color:#b45309;">🔔 ใกล้หมด 60 วัน ${soldExpCount}</span>` : ""}</div></div>
           <div class="panel" style="padding:10px 12px;"><div style="font-size:11.5px;color:var(--ink-muted);">มูลค่าสต็อกคงเหลือ (ทุน)</div><div class="num" style="font-size:16px;font-weight:800;margin-top:2px;">${fmtNum(stockVal)} ฿</div></div>`;
       }
 
@@ -4480,7 +4532,8 @@
         if (ACTIVE_INV_FILTER === "alerts") {
           const low = p.status === "Active" && p.minStock > 0 && p.totalStock <= p.minStock;
           const lotAlert = pLots.some(l => l.status === "Expired" || l.status === "Expiring Soon");
-          if (!low && !lotAlert) return false;
+          const soldAlert = pSer.some(s => Boolean(getSoldExp(s, lotById[s.lotId])));
+          if (!low && !lotAlert && !soldAlert) return false;
         }
         if (!q) return true;
         const pText = `${p.productNumber} ${p.name} ${p.category}`;
@@ -4533,12 +4586,19 @@
                 ? `<span class="tag tag-invoice">เกินกำหนดคืน</span>`
                 : (s.warrantyEnd <= plus14Iso ? `<span class="tag tag-wht">ใกล้ครบกำหนดคืน</span>` : ""))
               : "";
+            const soldExp = getSoldExp(s, l);
+            const soldExpBadge = soldExp
+              ? `<span class="tag ${soldExp.isExpired ? "tag-invoice" : "tag-wht"}">${esc(soldExp.label)} (${esc(fmtDispDate(soldExp.dueDate))})</span>`
+              : "";
             const dateTxt = s.warrantyEnd ? `${s.status === "Rented" ? "กำหนดคืน" : "ประกันถึง"} ${esc(fmtDispDate(s.warrantyEnd))}` : "";
+            const soldQtBtn = isTeam && soldExp
+              ? `<button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openIssueDocModal({docType:'QT',company:'${escJsAttr(s.company)}',customer:'${escJsAttr(s.customer)}',projectId:'${escJsAttr(s.projectId)}',itemDesc:'เปลี่ยนอะไหล่/ต่ออายุ (${escJsAttr(p.productNumber)} SN: ${escJsAttr(s.serialNumber)})'})">ออก QT เปลี่ยนอะไหล่</button>`
+              : "";
             const actBtns = isTeam && s.lotId ? (
               s.status === "In Stock"
                 ? `<button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openMoveStockModal('${escJsAttr(s.lotId)}','OUT','${escJsAttr(s.serialNumber)}')">ขาย/ส่งมอบ</button><button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();openMoveStockModal('${escJsAttr(s.lotId)}','RENT','${escJsAttr(s.serialNumber)}')">ปล่อยเช่า</button>`
                 : ((s.status === "Sold" || s.status === "Rented")
-                  ? `<button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();openMoveStockModal('${escJsAttr(s.lotId)}','RETURN','${escJsAttr(s.serialNumber)}')">${s.status === "Rented" ? "รับคืนจากเช่า" : "รับคืนเข้าคลัง"}</button>`
+                  ? `${soldQtBtn}<button type="button" class="btn btn-outline btn-sm" onclick="event.stopPropagation();openMoveStockModal('${escJsAttr(s.lotId)}','RETURN','${escJsAttr(s.serialNumber)}')">${s.status === "Rented" ? "รับคืนจากเช่า" : "รับคืนเข้าคลัง"}</button>`
                   : "")
             ) : "";
             const rentStateCls = s.status === "Rented"
@@ -4549,7 +4609,7 @@
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong class="num">SN: ${esc(s.serialNumber)}</strong>
                   <span class="tag ${stInfo.cls}">${stInfo.label}</span>
-                  ${rentDueBadge}
+                  ${rentDueBadge}${soldExpBadge}
                   <span style="color:var(--ink-muted);">${locTxt}</span>
                   ${prjPill}
                   ${dateTxt ? `<span class="num" style="color:var(--ink-muted);font-size:11.5px;">· ${dateTxt}</span>` : ""}
@@ -5159,23 +5219,23 @@
     const ISSUE_DOC_RULES = {
       QT: {
         vatLock: false, vatDefault: 7, whtLock: true,
-        banner: "ใบเสนอราคา (เรา → ลูกค้า): ส่ง PDF ออนไลน์ได้เลย · ใส่ส่วนลด + VAT 7% ได้ · ล็อกหัก ณ ที่จ่าย 0%"
+        banner: "ใบเสนอราคา (เรา → ลูกค้า): ส่ง PDF ออนไลน์ได้สมบูรณ์ตาม พ.ร.บ.ธุรกรรมทางอิเล็กทรอนิกส์ (ไม่ต้องเซ็นหมึกสด) · ใส่ส่วนลด + VAT 7% ได้ · ล็อก WHT 0%"
       },
       PO: {
         vatLock: false, vatDefault: 7, whtLock: true,
-        banner: "ใบสั่งซื้อ (เรา → ร้านค้า): ส่งออนไลน์ได้เลย · เลือก VAT ตามร้าน (7% / 0%) · ล็อกหัก ณ ที่จ่าย 0% (หัก 50 ทวิ ตอนจ่ายจริง)"
+        banner: "ใบสั่งซื้อ (เรา → ร้านค้า): ส่งออนไลน์ได้สมบูรณ์ตาม พ.ร.บ.ธุรกรรมทางอิเล็กทรอนิกส์ · เลือก VAT ตามร้าน (7%/0%) · ล็อก WHT 0% (หัก 50 ทวิ ตอนจ่ายจริง)"
       },
       IV: {
         vatLock: false, vatDefault: 7, whtLock: false,
-        banner: "ใบแจ้งหนี้/วางบิล (เรา → ลูกค้า): ใช้เฉพาะให้เครดิต (ถ้าลูกค้าโอนก่อนส่งข้ามได้) · เลือก VAT/หัก ณ ที่จ่าย เพื่อให้เห็นยอดโอนสุทธิ"
+        banner: "ใบแจ้งหนี้/วางบิล (เรา → ลูกค้า): ส่งออนไลน์ได้ (ใช้เฉพาะให้เครดิต) — ออกใบกำกับภาษี (TX) เมื่อรับชำระ/ส่งมอบ · เลือก VAT/WHT เพื่อให้เห็นยอดโอนสุทธิ"
       },
       TX: {
         vatLock: true, vatDefault: 7, whtLock: false,
-        banner: "ใบกำกับภาษี/ใบเสร็จ (เรา → ลูกค้า): ล็อก VAT 7% · ระบบสร้าง ต้นฉบับ+สำเนา 2 หน้า — ต้องพิมพ์หน้าต้นฉบับส่งลูกค้า (เว้นแต่จด e-Tax)"
+        banner: "ใบกำกับภาษี/ใบเสร็จ (TX — ม.86/4): ล็อก VAT 7% · พิมพ์กระดาษ 1 ต้นฉบับ + 1 สำเนา (เว้นแต่จด e-Tax) — ตรวจเลขผู้เสียภาษี 13 หลัก/สาขาให้ครบ"
       },
       RC: {
         vatLock: true, vatDefault: 0, whtLock: false,
-        banner: "ใบเสร็จรับเงิน (เรา → ลูกค้า, ไม่มี VAT): ล็อก VAT 0% · ระบบสร้าง ต้นฉบับ+สำเนา 2 หน้า — ส่งหน้าต้นฉบับให้ลูกค้า"
+        banner: "ใบเสร็จรับเงิน (RC — ไม่มี VAT): ล็อก VAT 0% · พิมพ์ 1 ต้นฉบับ + 1 สำเนา — ใบเสร็จรับเงินสดแนะนำลงลายมือชื่อจริง (เซ็นหมึกสด)"
       }
     };
 
@@ -5267,7 +5327,7 @@
           document.getElementById("idCust").value = p.customer;
         }
       }
-      ISSUE_ITEMS = [{ itemType: "Service", productNumber: "", description: "", qty: 1, unit: "งาน", unitPrice: 0 }];
+      ISSUE_ITEMS = [{ itemType: "Service", productNumber: "", description: p.itemDesc || "", qty: 1, unit: "งาน", unitPrice: 0 }];
       renderIssueItems();
       applyIssueDocRules(p.whtRate != null ? p.whtRate : 0);
       document.getElementById("btnSaveIssueDoc").disabled = false;
