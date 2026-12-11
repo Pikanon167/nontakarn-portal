@@ -1574,6 +1574,17 @@
           <div class="field"><label for="newPrjWorkStart">เริ่มทำงาน</label><input id="newPrjWorkStart" type="date"></div>
           <div class="field"><label for="newPrjWorkEnd">สิ้นสุดงาน</label><input id="newPrjWorkEnd" type="date"></div>
         </div>
+        <div class="field">
+          <label for="newPrjSource">ช่องทาง / แหล่งที่มา (Source)</label>
+          <input id="newPrjSource" type="text" list="leadSourceOpts" placeholder="เช่น FB_Reel_EP1, FB_Post, LINE_OA, Email, Direct">
+          <datalist id="leadSourceOpts">
+            <option value="FB_Reel_EP1"></option>
+            <option value="FB_Post"></option>
+            <option value="LINE_OA"></option>
+            <option value="Email"></option>
+            <option value="Direct"></option>
+          </datalist>
+        </div>
         <div class="field"><label for="newPrjNote">หมายเหตุ</label><input id="newPrjNote" type="text"></div>
       </div>
       <div class="confirm-actions">
@@ -3843,7 +3854,7 @@
       const list = (STATE.projects || []).filter(p => {
         if (co && p.company !== co) return false;
         if (st && p.status !== st) return false;
-        return smartMatch(`${p.projectId} ${p.title} ${p.customer} ${p.note}`, q);
+        return smartMatch(`${p.projectId} ${p.title} ${p.customer} ${p.source || ""} ${p.note}`, q);
       });
       const box = document.getElementById("projectsList");
       if (!list.length) {
@@ -3881,6 +3892,7 @@
                   <span class="co-pill ${companyPillClass(p.company)}">${esc(p.company)}</span>
                   <span class="tag tpl-${esc(pipe.wf.template)}">${esc(tplSpec.badge)}</span>
                   ${payTermText ? `<span class="tag tag-slip">${esc(payTermText)}</span>` : ""}
+                  ${p.source ? `<span class="tag tag-slip">${esc(p.source)}</span>` : ""}
                   <span style="font-size:12px;color:var(--ink-muted);" class="num">${esc(fmtDispDate(p.startDate))}</span>
                 </div>
                 <button type="button" onclick="openProjectDetail('${escJsAttr(p.projectId)}')" style="background:none;border:none;padding:2px 0;text-align:left;cursor:pointer;font-size:16px;font-weight:700;color:var(--ink);">${esc(p.title)}</button>
@@ -4363,6 +4375,7 @@
       document.getElementById("newPrjAppoint").value = "";
       document.getElementById("newPrjWorkStart").value = "";
       document.getElementById("newPrjWorkEnd").value = "";
+      document.getElementById("newPrjSource").value = p.source || "";
       document.getElementById("newPrjNote").value = "";
       document.getElementById("btnSavePrj").disabled = false;
       document.getElementById("projectModal").classList.remove("hidden");
@@ -4384,6 +4397,7 @@
           appointDate: document.getElementById("newPrjAppoint").value,
           workStart: document.getElementById("newPrjWorkStart").value,
           workEnd: document.getElementById("newPrjWorkEnd").value,
+          source: (document.getElementById("newPrjSource").value || "").trim(),
           note: document.getElementById("newPrjNote").value
         }], res => {
           setBtnBusy_(btn, false);
